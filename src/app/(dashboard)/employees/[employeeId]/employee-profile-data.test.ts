@@ -24,7 +24,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 it("loads the selected profile from GraphQL using a non-cacheable authenticated request", async () => {
-  const user = { id: "17", email: "ada@example.test", created_at: "1705190400000" };
+  const user = { id: "17", email: "ada@example.test", created_at: "1705190400000", is_verified: false };
   fetchMock.mockResolvedValueOnce(Response.json({ data: { user } }));
   await expect(getEmployeeProfile("17", query)).resolves.toEqual({ status: "found", data: { user } });
   const [, options] = fetchMock.mock.calls[0];
@@ -33,6 +33,7 @@ it("loads the selected profile from GraphQL using a non-cacheable authenticated 
   expect(options?.cache).toBe("no-store");
   const body = JSON.parse(String(options?.body));
   expect(body.operationName).toBe("EmployeeProfile");
+  expect(body.query).toContain("is_verified");
   expect(body.variables).toEqual({ userId: "17" });
 });
 

@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 
 import { cvCreatePath, isCvId } from "@/app/(dashboard)/cvs/cvs-url";
 import { isEmployeeId } from "@/app/(dashboard)/employees/employees-url";
-import { dashboardPaths, refreshSession, verifyAccess } from "@/lib/session";
+import { dashboardPaths, refreshSession, verificationPath, verifyAccess } from "@/lib/session";
 import { clearSession, refreshCookie, writeSession } from "@/lib/session-cookies";
 
 const headers = { "Cache-Control": "private, no-store" };
@@ -18,7 +18,8 @@ export async function GET(request: Request) {
   const profilePath = employeePath && isEmployeeId(employeePath[1]) ? employeePath[0] : undefined;
   const cvPath = /^\/cvs\/([1-9]\d*)(?:\/(?:skills|preview))?$/.exec(pathname);
   const cvPage = pathname === cvCreatePath ? cvCreatePath : cvPath && isCvId(cvPath[1]) ? cvPath[0] : undefined;
-  const path = profilePath ?? cvPage ?? dashboardPaths.find((allowedPath) => allowedPath === pathname) ?? "/employees";
+  const knownPath = pathname === verificationPath ? verificationPath : dashboardPaths.find((allowedPath) => allowedPath === pathname);
+  const path = profilePath ?? cvPage ?? knownPath ?? "/employees";
   const destination = (profilePath || cvPage || pathname === "/employees" || pathname === "/cvs") && query
     ? `${path}?${new URLSearchParams(query)}`
     : path;
@@ -44,5 +45,5 @@ export async function GET(request: Request) {
   }
 
   clearSession(store);
-  return redirectTo("/login");
+  return redirectTo(path === verificationPath ? `/login?next=${encodeURIComponent(path)}` : "/login");
 }

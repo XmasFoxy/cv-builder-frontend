@@ -3,16 +3,18 @@ import { EmployeeAvatar } from "../employee-avatar";
 import { EmployeeAvatarUpload } from "./employee-avatar-upload";
 import type { EmployeeProfile, ProfileOptions } from "./employee-profile-data";
 import { EmployeeProfileForm } from "./employee-profile-form";
+import { SendVerificationButton } from "./send-verification-button";
 
 const membershipDateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
-export function EmployeeProfileDetails({ employee, name, options, canUploadAvatar }: {
+export function EmployeeProfileDetails({ employee, name, options, isEmployeeOwner }: {
   employee: EmployeeProfile;
   name: string;
   options?: ProfileOptions | null;
-  canUploadAvatar: boolean;
+  isEmployeeOwner: boolean;
 }) {
   const { profile, email, department, position, created_at } = employee;
+  const canVerifyEmail = isEmployeeOwner && employee.is_verified === false;
   const firstName = profile.first_name?.trim();
   const lastName = profile.last_name?.trim();
   const names = [firstName, lastName].filter((part): part is string => Boolean(part));
@@ -34,7 +36,7 @@ export function EmployeeProfileDetails({ employee, name, options, canUploadAvata
   return (
     <div className="mx-auto max-w-[852px] pt-5">
       <div className="flex flex-col items-center text-center">
-        {canUploadAvatar ? (
+        {isEmployeeOwner ? (
           <EmployeeAvatarUpload key={employee.id} userId={employee.id} src={profile.avatar} initials={initials} />
         ) : (
           <EmployeeAvatar
@@ -51,7 +53,7 @@ export function EmployeeProfileDetails({ employee, name, options, canUploadAvata
           ) : "Member since date unavailable"}
         </p>
       </div>
-      {options ? <EmployeeProfileForm employee={employee} options={options} /> : (
+      {options ? <EmployeeProfileForm employee={employee} options={options} canVerifyEmail={canVerifyEmail} /> : (
         <dl className="mt-12 grid gap-x-8 gap-y-5 @md:grid-cols-2">
           {fields.map(({ label, value }) => (
             <div key={label} className="min-w-0">
@@ -62,6 +64,11 @@ export function EmployeeProfileDetails({ employee, name, options, canUploadAvata
             </div>
           ))}
         </dl>
+      )}
+      {!options && canVerifyEmail && (
+        <div className="mt-8 flex justify-end">
+          <SendVerificationButton email={email} />
+        </div>
       )}
       {options === null && (
         <div className="mt-4">

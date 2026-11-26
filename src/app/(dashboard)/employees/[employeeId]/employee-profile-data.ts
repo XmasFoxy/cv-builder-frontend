@@ -17,6 +17,7 @@ export type ProfileOptions = { departments: ProfileOption[]; positions: ProfileO
 
 export type EmployeeProfile = Employee & {
   created_at: string;
+  is_verified: boolean;
   department: { id?: string; name: string } | null;
   position: { id?: string; name: string } | null;
 };
@@ -49,6 +50,7 @@ const EMPLOYEE_PROFILE_QUERY = gql`
       id
       email
       created_at
+      is_verified
       profile {
         avatar
         first_name

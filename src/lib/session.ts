@@ -28,7 +28,9 @@ const UPDATE_TOKEN = gql`
 
 export const dashboardPaths = ["/employees", "/skills", "/languages", "/cvs", "/profile"] as const;
 type DashboardPath = (typeof dashboardPaths)[number];
-type DashboardDestination = DashboardPath | `/employees?${string}` | EmployeeProfileDestination | CvsDestination | CvDetailsDestination;
+export const verificationPath = "/verify-email";
+type ProtectedPath = DashboardPath | typeof verificationPath;
+type SessionDestination = ProtectedPath | `/employees?${string}` | EmployeeProfileDestination | CvsDestination | CvDetailsDestination;
 
 export function authenticatedRequest(token: string, timeout = 8000) {
   return {
@@ -78,14 +80,14 @@ export async function refreshSession(token: string) {
   }
 }
 
-export async function requireSession(path: DashboardPath) {
+export async function requireSession(path: ProtectedPath) {
   const access = await readAccessToken(path);
   if (await verifyAccess(access)) return;
 
   return redirectForSession(path);
 }
 
-export async function readAccessToken(path: DashboardDestination) {
+export async function readAccessToken(path: SessionDestination) {
   const access = (await cookies()).get(accessCookie)?.value;
   return access || redirectForSession(path);
 }
@@ -109,11 +111,11 @@ export async function withMutationSession<Result>(submit: (token: string) => Pro
   }
 }
 
-export async function redirectForSession(path: DashboardDestination): Promise<never> {
+export async function redirectForSession(path: SessionDestination): Promise<never> {
   const store = await cookies();
   if (store.get(refreshCookie)?.value) {
     redirect(`/api/auth/refresh?next=${encodeURIComponent(path)}`);
   }
 
-  redirect("/login");
+  redirect(path === verificationPath ? `/login?next=${encodeURIComponent(path)}` : "/login");
 }

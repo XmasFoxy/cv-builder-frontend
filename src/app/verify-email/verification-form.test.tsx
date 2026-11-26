@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 
+import { useVerificationNotice } from "@/store/use-verification-notice";
 import { verifyEmail } from "./actions";
 import { VerificationForm } from "./verification-form";
 
@@ -9,7 +10,10 @@ const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 vi.mock("./actions", () => ({ verifyEmail: vi.fn() }));
 
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  useVerificationNotice.setState({ sent: false });
+});
 
 function pasteCode(value: string) {
   fireEvent.paste(screen.getByRole("textbox", { name: "Digit 1 of 6" }), {
@@ -51,5 +55,32 @@ it("keeps the entered digits when the code is rejected or expired", async () => 
 it("offers a Later link without submitting verification", () => {
   render(<VerificationForm />);
   expect(screen.getByRole("link", { name: "LATER" })).toHaveAttribute("href", "/employees");
+  expect(verifyEmail).not.toHaveBeenCalled();
+});
+
+it("announces delivery after a profile send and consumes the notice on arrival", () => {
+  useVerificationNotice.setState({ sent: true });
+  const form = render(<VerificationForm />);
+  expect(screen.getByRole("status")).toHaveTextContent("Verification email has been sent");
+  form.unmount();
+  render(<VerificationForm />);
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+
+it("requires a complete numeric code and supports navigating and editing with the keyboard", async () => {
+  const user = userEvent.setup();
+  render(<VerificationForm />);
+  const fields = screen.getAllByRole("textbox");
+  await user.click(screen.getByRole("button", { name: "CONFIRM" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("Verification code is required");
+  expect(fields[0]).toHaveFocus();
+
+  await user.keyboard("a1{ArrowLeft}{ArrowRight}2{Backspace}");
+  expect(fields[1]).toHaveFocus();
+  expect(fields[0]).toHaveValue("1");
+  expect(fields[1]).toHaveValue("2");
+  pasteCode("0123456");
+  await user.click(screen.getByRole("button", { name: "CONFIRM" }));
+  expect(screen.getByRole("alert")).toHaveTextContent("Please enter a valid 6-digit code");
   expect(verifyEmail).not.toHaveBeenCalled();
 });

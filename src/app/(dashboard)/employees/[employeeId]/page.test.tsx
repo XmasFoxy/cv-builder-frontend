@@ -17,6 +17,7 @@ const employee: EmployeeProfile = {
   id: "17",
   email: "ada@example.test",
   created_at: "1705190400000",
+  is_verified: false,
   profile: { first_name: "Ada", last_name: "Lovelace", avatar: "https://example.test/ada.jpg" },
   department: { name: "Frontend" },
   position: { name: "Software Engineer" },
@@ -69,7 +70,7 @@ it("renders the selected employee and links back to the same filtered, sorted pa
 
 it("shows the avatar and falls back to initials if the image fails", () => {
   const { container } = render(
-    <EmployeeProfileDetails employee={employee} name="Ada Lovelace" canUploadAvatar={false} />,
+    <EmployeeProfileDetails employee={employee} name="Ada Lovelace" isEmployeeOwner={false} />,
   );
   const avatar = container.querySelector("img");
   if (!avatar) throw new Error("Expected a profile avatar");
@@ -88,6 +89,21 @@ it("shows the owner the upload action even when profile field options are unavai
   expect(page.getByRole("button", { name: "Upload avatar image" })).toHaveAccessibleDescription(
     "PNG, JPG, JPEG or GIF, up to 5 MB",
   );
+  expect(page.getByRole("button", { name: "Verify email" })).toBeInTheDocument();
+});
+
+it.each([false, true])("renders the owner's appropriate verification state (verified: %s)", (is_verified) => {
+  render(<EmployeeProfileDetails
+    employee={{ ...employee, is_verified }} name="Ada Lovelace" isEmployeeOwner
+    options={{ departments: [], positions: [] }}
+  />);
+  const update = screen.getByRole("button", { name: "Update" });
+  const verify = screen.queryByRole("button", { name: "Verify email" });
+  if (is_verified) {
+    expect(verify).not.toBeInTheDocument();
+  } else {
+    expect(verify?.compareDocumentPosition(update)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  }
 });
 
 it("falls back to email and placeholders for incomplete profiles", async () => {

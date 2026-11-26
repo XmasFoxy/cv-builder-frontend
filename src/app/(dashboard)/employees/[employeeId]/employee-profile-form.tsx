@@ -9,13 +9,18 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { saveEmployeeProfile } from "./employee-profile-actions";
 import type { EmployeeProfile, ProfileOptions } from "./employee-profile-data";
 import { employeeProfileSchema, type EmployeeProfileFields } from "./employee-profile-schema";
+import { SendVerificationButton } from "./send-verification-button";
 
 const nameFields = [
   { name: "first_name", label: "First Name" },
   { name: "last_name", label: "Last Name" },
 ] as const;
 
-export function EmployeeProfileForm({ employee, options }: { employee: EmployeeProfile; options: ProfileOptions }) {
+export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
+  employee: EmployeeProfile;
+  options: ProfileOptions;
+  canVerifyEmail: boolean;
+}) {
   const fieldPrefix = useId();
   const [outcome, setOutcome] = useState("");
   const [saved, setSaved] = useState(false);
@@ -81,10 +86,11 @@ export function EmployeeProfileForm({ employee, options }: { employee: EmployeeP
           );
         })}
       </fieldset>
-      <div className="mt-8 flex flex-wrap items-center justify-end gap-3">
+      <div className="mt-8 flex flex-wrap items-start justify-end gap-x-6 gap-y-3">
         {outcome && <p role={saved ? "status" : "alert"} className={saved ? "text-sm text-[#2e2e2e]" : "text-sm text-[#b31f24]"}>{outcome}</p>}
+        {canVerifyEmail && <SendVerificationButton email={employee.email} />}
         <Button type="submit" disabled={!isDirty || !isValid || isSubmitting}
-          className="h-12 min-w-36 rounded-full bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
+          className="h-12 min-w-40 rounded-full bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
           {isSubmitting ? "Updating…" : "Update"}
         </Button>
       </div>

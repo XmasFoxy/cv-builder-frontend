@@ -88,3 +88,9 @@ export const VERIFY_MAIL_MUTATION = gql`
     verifyMail(mail: $mail)
   }
 `;
+
+export const SEND_VERIFICATION_MUTATION = gql`
+  mutation SendVerification($email: String!) {
+    sendVerification(email: $email)
+  }
+`;

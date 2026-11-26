@@ -17,7 +17,7 @@ export default function EmployeeProfilePage(props: EmployeeDetailsRouteProps) {
           employee={user}
           name={name}
           options={options}
-          canUploadAvatar={me?.role === "Employee" && me.id === user.id}
+          isEmployeeOwner={me?.role === "Employee" && me.id === user.id}
         />
       )}
     />
