@@ -1,14 +1,16 @@
 import { RetryButton } from "@/components/layout/retry-button";
 import { EmployeeAvatar } from "../employee-avatar";
+import { EmployeeAvatarUpload } from "./employee-avatar-upload";
 import type { EmployeeProfile, ProfileOptions } from "./employee-profile-data";
 import { EmployeeProfileForm } from "./employee-profile-form";
 
 const membershipDateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
-export function EmployeeProfileDetails({ employee, name, options }: {
+export function EmployeeProfileDetails({ employee, name, options, canUploadAvatar }: {
   employee: EmployeeProfile;
   name: string;
   options?: ProfileOptions | null;
+  canUploadAvatar: boolean;
 }) {
   const { profile, email, department, position, created_at } = employee;
   const firstName = profile.first_name?.trim();
@@ -32,7 +34,15 @@ export function EmployeeProfileDetails({ employee, name, options }: {
   return (
     <div className="mx-auto max-w-[852px] pt-5">
       <div className="flex flex-col items-center text-center">
-        <EmployeeAvatar src={profile.avatar} initials={initials} className="size-[120px] text-[40px]" />
+        {canUploadAvatar ? (
+          <EmployeeAvatarUpload key={employee.id} userId={employee.id} src={profile.avatar} initials={initials} />
+        ) : (
+          <EmployeeAvatar
+            src={profile.avatar}
+            initials={initials}
+            className="aspect-square size-[120px] h-auto max-w-full text-[40px]"
+          />
+        )}
         <h1 className="mt-7 text-2xl font-medium wrap-anywhere">{name}</h1>
         <p className="mt-1 text-[#626262] wrap-anywhere">{email}</p>
         <p className="mt-1">

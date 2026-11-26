@@ -12,7 +12,14 @@ export default function EmployeeProfilePage(props: EmployeeDetailsRouteProps) {
       {...props}
       tab="profile"
       load={getEmployeeProfile}
-      renderDetails={({ user, options }, name) => <EmployeeProfileDetails employee={user} name={name} options={options} />}
+      renderDetails={({ user, me, options }, name) => (
+        <EmployeeProfileDetails
+          employee={user}
+          name={name}
+          options={options}
+          canUploadAvatar={me?.role === "Employee" && me.id === user.id}
+        />
+      )}
     />
   );
 }

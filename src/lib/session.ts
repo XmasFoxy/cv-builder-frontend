@@ -30,12 +30,12 @@ export const dashboardPaths = ["/employees", "/skills", "/languages", "/cvs", "/
 type DashboardPath = (typeof dashboardPaths)[number];
 type DashboardDestination = DashboardPath | `/employees?${string}` | EmployeeProfileDestination | CvsDestination | CvDetailsDestination;
 
-export function authenticatedRequest(token: string) {
+export function authenticatedRequest(token: string, timeout = 8000) {
   return {
     fetchPolicy: "no-cache" as const,
     context: {
       headers: { authorization: `Bearer ${token}` },
-      fetchOptions: { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) },
+      fetchOptions: { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(timeout) },
     },
   };
 }
