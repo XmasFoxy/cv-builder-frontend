@@ -141,6 +141,21 @@
   --border: var(--cvs-divider);
 }
 
+.dashboard:has([data-settings-page]) {
+  font-family: var(--font-geist-sans), sans-serif;
+  --ring: var(--dashboard-muted);
+}
+
+.dark .dashboard:has([data-settings-page]) {
+  color-scheme: dark;
+  --dashboard-background: var(--background);
+  --dashboard-text: var(--foreground);
+  --dashboard-muted: var(--muted-foreground);
+  --dashboard-active: var(--accent);
+  --dashboard-hover: var(--muted);
+  --dashboard-profile: var(--foreground);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

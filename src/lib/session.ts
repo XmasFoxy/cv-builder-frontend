@@ -7,6 +7,7 @@ import type { CvDetailsDestination, CvsDestination } from "@/app/(dashboard)/cvs
 import type { EmployeeProfileDestination } from "@/app/(dashboard)/employees/employees-url";
 import { createApolloClient } from "@/lib/apollo-client";
 import { accessCookie, refreshCookie, writeSession, type SessionTokens } from "@/lib/session-cookies";
+import { loginHref, settingsPath, verificationPath } from "@/lib/sign-in-destination";
 
 // The backend has no session query. Its protected languages field runs the access guard.
 const VERIFY_ACCESS = gql`
@@ -26,9 +27,8 @@ const UPDATE_TOKEN = gql`
   }
 `;
 
-export const dashboardPaths = ["/employees", "/skills", "/languages", "/cvs", "/profile"] as const;
+export const dashboardPaths = ["/employees", "/skills", "/languages", "/cvs", "/profile", settingsPath] as const;
 type DashboardPath = (typeof dashboardPaths)[number];
-export const verificationPath = "/verify-email";
 type ProtectedPath = DashboardPath | typeof verificationPath;
 type SessionDestination = ProtectedPath | `/employees?${string}` | EmployeeProfileDestination | CvsDestination | CvDetailsDestination;
 
@@ -117,5 +117,5 @@ export async function redirectForSession(path: SessionDestination): Promise<neve
     redirect(`/api/auth/refresh?next=${encodeURIComponent(path)}`);
   }
 
-  redirect(path === verificationPath ? `/login?next=${encodeURIComponent(path)}` : "/login");
+  redirect(loginHref(path));
 }

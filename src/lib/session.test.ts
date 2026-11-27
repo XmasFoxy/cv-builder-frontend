@@ -25,6 +25,13 @@ it("sends visitors without a session to sign in", async () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
+it("preserves the Settings destination when sign-in is required", async () => {
+  await expect(requireSession("/settings")).rejects.toThrow("/login?next=%2Fsettings");
+  const result = await GET(new Request("http://localhost/api/auth/refresh?next=%2Fsettings"));
+  expect(result.headers.get("location")).toBe("/login?next=%2Fsettings");
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
 it("tries the refresh endpoint when access is rejected", async () => {
   store.get.mockReturnValue({ value: "test-token" });
   fetchMock.mockResolvedValueOnce(Response.json({ errors: [{ message: "unauthorized" }] }));
@@ -72,11 +79,12 @@ it("keeps the session cookies during an upstream outage", async () => {
 });
 
 it.each([
+  "/settings",
   "/employees?search=ada%2Bteam&page=2",
   "/cvs?search=ada%2Bteam&page=2&sort_by=name&sort_order=DESC",
   "/cvs/new?search=ada%2Bteam&page=2&sort_by=name&sort_order=DESC",
   "/cvs/17/preview?search=ada%2Bteam&page=2&sort_by=name&sort_order=DESC",
-])("restores the list query after refreshing the session (%s)", async (destination) => {
+])("restores the dashboard destination after refreshing the session (%s)", async (destination) => {
   store.get.mockReturnValue({ value: "old-refresh-token" });
   fetchMock
     .mockResolvedValueOnce(Response.json({

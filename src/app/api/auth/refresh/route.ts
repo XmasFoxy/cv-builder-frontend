@@ -2,8 +2,9 @@ import { cookies } from "next/headers";
 
 import { cvCreatePath, isCvId } from "@/app/(dashboard)/cvs/cvs-url";
 import { isEmployeeId } from "@/app/(dashboard)/employees/employees-url";
-import { dashboardPaths, refreshSession, verificationPath, verifyAccess } from "@/lib/session";
+import { dashboardPaths, refreshSession, verifyAccess } from "@/lib/session";
 import { clearSession, refreshCookie, writeSession } from "@/lib/session-cookies";
+import { loginHref, verificationPath } from "@/lib/sign-in-destination";
 
 const headers = { "Cache-Control": "private, no-store" };
 
@@ -45,5 +46,5 @@ export async function GET(request: Request) {
   }
 
   clearSession(store);
-  return redirectTo(path === verificationPath ? `/login?next=${encodeURIComponent(path)}` : "/login");
+  return redirectTo(loginHref(path));
 }

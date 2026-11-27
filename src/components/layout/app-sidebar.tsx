@@ -5,7 +5,11 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UserRound } from "lucide-react";
+import { LogOut, Settings, UserRound } from "lucide-react";
+
+import { signOut } from "@/app/login/logout";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { settingsPath } from "@/lib/sign-in-destination";
 
 const navigation = [
   {
@@ -103,18 +107,32 @@ export function AppSidebar() {
       </nav>
 
       <div className="mt-auto shrink-0 px-4 pb-7">
-        <Link href="/profile" prefetch={false} aria-label="My profile"
-          className="flex items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#cf3033] text-white">
-            <UserRound aria-hidden="true" className="size-5" />
-          </span>
-
-          {!collapsed && (
-            <span className="truncate text-base text-(--dashboard-profile)">
-              My Profile
+        <DropdownMenu>
+          <DropdownMenuTrigger type="button" aria-label="My profile"
+            className="flex w-full cursor-pointer items-center gap-3 rounded-md text-left hover:bg-(--dashboard-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#cf3033] text-white">
+              <UserRound aria-hidden="true" className="size-5" />
             </span>
-          )}
-        </Link>
+            {!collapsed && <span className="truncate text-base text-(--dashboard-profile)">My Profile</span>}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="start" className="w-48 [font-family:var(--font-geist-sans),sans-serif]">
+            <DropdownMenuItem nativeButton={false} render={<Link href="/profile" prefetch={false} />}
+              className="min-h-10 gap-3 px-3 text-base">
+              <UserRound aria-hidden="true" className="size-4" /> Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem nativeButton={false}
+              render={<Link href={settingsPath} prefetch={false} aria-current={pathname === settingsPath ? "page" : undefined} />}
+              className="min-h-10 gap-3 px-3 text-base">
+              <Settings aria-hidden="true" className="size-4" /> Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<button type="submit" form="sidebar-logout" />} nativeButton
+              className="min-h-10 w-full gap-3 px-3 text-base">
+              <LogOut aria-hidden="true" className="size-4" /> Logout
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <form id="sidebar-logout" action={signOut} />
       </div>
     </aside>
   );

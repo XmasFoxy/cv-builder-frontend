@@ -9,7 +9,7 @@ const passwordField = (requiredMessage: string) => z.string()
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: passwordField("Password is required"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;

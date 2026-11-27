@@ -11,10 +11,12 @@ function DropdownMenuTrigger(props: Menu.Trigger.Props) {
   return <Menu.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
-function DropdownMenuContent({ className, ...props }: Menu.Popup.Props) {
+type DropdownMenuContentProps = Menu.Popup.Props & Pick<Menu.Positioner.Props, "align" | "side">;
+
+function DropdownMenuContent({ className, align = "end", side, ...props }: DropdownMenuContentProps) {
   return (
     <Menu.Portal>
-      <Menu.Positioner align="end" sideOffset={4} className="isolate z-50">
+      <Menu.Positioner align={align} side={side} sideOffset={4} className="isolate z-50">
         <Menu.Popup data-slot="dropdown-menu-content"
           className={cn("min-w-32 rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none", className)}
           {...props} />
@@ -29,4 +31,8 @@ function DropdownMenuItem({ className, ...props }: Menu.Item.Props) {
     {...props} />;
 }
 
-export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger };
+function DropdownMenuSeparator({ className, ...props }: Menu.Separator.Props) {
+  return <Menu.Separator data-slot="dropdown-menu-separator" className={cn("-mx-1 my-1 h-px bg-border", className)} {...props} />;
+}
+
+export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger };

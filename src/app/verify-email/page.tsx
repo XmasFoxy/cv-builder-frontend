@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { requireSession, verificationPath } from "@/lib/session";
+import { requireSession } from "@/lib/session";
+import { verificationPath } from "@/lib/sign-in-destination";
 import { VerificationForm } from "./verification-form";
 
 export const metadata: Metadata = { title: "Email verification | CV Builder" };
