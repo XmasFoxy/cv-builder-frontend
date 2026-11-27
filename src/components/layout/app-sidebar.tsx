@@ -37,12 +37,13 @@ const navigation = [
 export function AppSidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const qualificationPage = pathname === "/skills" || pathname === "/languages";
 
   return (
     <aside
       className={`relative flex shrink-0 flex-col transition-[width] duration-200 ${
         collapsed ? "w-[80px]" : "w-[240px]"
-      }`}
+      } ${qualificationPage ? "[font-family:var(--font-geist-sans),sans-serif]" : ""}`}
     >
       <div className="flex h-[72px] items-center gap-3 px-5">
         <Image

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { accessCookie, refreshCookie } from "@/lib/session-cookies";
 
-import { getEmployeeLanguages, getEmployeeProfile, getEmployeeSkills } from "./employee-profile-data";
+import { getEmployeeLanguages, getEmployeeProfile, getEmployeeSkills, getMyLanguages, getMySkills } from "./employee-profile-data";
 
 const { getCookie } = vi.hoisted(() => ({ getCookie: vi.fn() }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: getCookie }) }));
@@ -121,4 +121,34 @@ it.each([
   getCookie.mockReturnValue(undefined);
   await expect(load("17", query)).rejects.toThrow("/login");
   expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it("loads own skills through me and collects all pages of the real catalog", async () => {
+  const me = { id: "17", role: "Employee", skills: [{ name: "Git", categoryId: "9", mastery: "Novice" }] };
+  const skillCategories = [{ id: "9", name: "Source control systems", order: 1 }];
+  const git = { id: "4", name: "Git", category: { id: "9" } };
+  const css = { id: "5", name: "CSS", category: { id: "1" } };
+  fetchMock
+    .mockResolvedValueOnce(Response.json({ data: { me, skillCategories } }))
+    .mockResolvedValueOnce(Response.json({ data: { catalog: { items: [git], total_pages: 2 } } }))
+    .mockResolvedValueOnce(Response.json({ data: { catalog: { items: [css], total_pages: 2 } } }));
+  await expect(getMySkills()).resolves.toEqual({ me, skillCategories, catalog: [css, git] });
+  const requests = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+  expect(requests.map((request) => request.operationName)).toEqual(["MySkills", "ProfileSkillCatalog", "ProfileSkillCatalog"]);
+  expect(requests[0].query).not.toContain("userId");
+  expect(requests.slice(1).map((request) => request.variables.page)).toEqual([1, 2]);
+});
+
+it("keeps current languages available when the language catalog fails", async () => {
+  const me = { id: "17", role: "Employee", languages: [{ name: "English", proficiency: "C1" }] };
+  fetchMock.mockResolvedValueOnce(Response.json({ data: { me } })).mockRejectedValueOnce(new Error("Offline"));
+  await expect(getMyLanguages()).resolves.toEqual({ me, catalog: null });
+});
+
+it("redirects the standalone language route without a valid session", async () => {
+  fetchMock.mockResolvedValueOnce(Response.json({ errors: [{ message: "unauthorized" }] }));
+  await expect(getMyLanguages()).rejects.toThrow("/api/auth/refresh?next=%2Flanguages");
+  getCookie.mockReturnValue(undefined);
+  await expect(getMyLanguages()).rejects.toThrow("/login?next=%2Flanguages");
+  expect(fetchMock).toHaveBeenCalledOnce();
 });

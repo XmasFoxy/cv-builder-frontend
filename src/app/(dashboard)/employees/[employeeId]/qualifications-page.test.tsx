@@ -4,17 +4,22 @@ import type { ReactElement } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { EmployeeDetailsLoading } from "./employee-details-loading";
-import { getEmployeeLanguages, getEmployeeSkills } from "./employee-profile-data";
+import LanguagesPage from "../../languages/page";
+import SkillsPage from "../../skills/page";
+import { getEmployeeLanguages, getEmployeeSkills, getMyLanguages, getMySkills } from "./employee-profile-data";
 import EmployeeLanguagesPage from "./languages/page";
 import EmployeeSkillsPage from "./skills/page";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock("./employee-profile-data", () => ({
+vi.mock("./employee-profile-data", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./employee-profile-data")>(),
   getEmployeeLanguages: vi.fn(),
   getEmployeeSkills: vi.fn(),
+  getMyLanguages: vi.fn(),
+  getMySkills: vi.fn(),
 }));
 
-const identity = { email: "ada@example.test", profile: { first_name: "Ada", last_name: "Lovelace" } };
+const identity = { id: "17", email: "ada@example.test", profile: { first_name: "Ada", last_name: "Lovelace" } };
 const searchParams = { search: "ada+team", sort_by: "last_name", sort_order: "DESC", page: "2" };
 const props = { params: Promise.resolve({ employeeId: "17" }), searchParams: Promise.resolve(searchParams) };
 const suffix = "?search=ada%2Bteam&page=2&sort_by=last_name&sort_order=DESC";
@@ -75,6 +80,48 @@ it("groups read-only skills by category, including skills whose category is miss
   expect(nav.getByRole("link", { name: "Profile" })).toHaveAttribute("href", "/employees/17" + suffix);
   expect(nav.getByRole("link", { name: "Languages" })).toHaveAttribute("href", "/employees/17/languages" + suffix);
   expect(page.getByRole("link", { name: "Employees" })).toHaveAttribute("href", "/employees" + suffix);
+});
+
+it("shows the same controls inside the owner's profile tabs", async () => {
+  const me = { id: "17", role: "Employee" } as const;
+  vi.mocked(getEmployeeSkills).mockResolvedValueOnce({
+    status: "found",
+    data: {
+      user: { ...identity, profile: { ...identity.profile, skills: [] } }, me, catalog: [], skillCategories: [],
+    },
+  });
+  vi.mocked(getEmployeeLanguages).mockResolvedValueOnce({
+    status: "found",
+    data: { user: { ...identity, profile: { ...identity.profile, languages: [] } }, me, catalog: [] },
+  });
+  const skills = await renderPage(<EmployeeSkillsPage {...props} />);
+  expect(skills.getByRole("button", { name: "Add skill" })).toBeEnabled();
+  expect(skills.getByRole("button", { name: "Remove skills" })).toBeDisabled();
+  const languages = await renderPage(<EmployeeLanguagesPage {...props} />);
+  expect(languages.getByRole("button", { name: "Add language" })).toBeEnabled();
+  expect(languages.getByRole("button", { name: "Remove languages" })).toBeDisabled();
+});
+
+it("renders the standalone skills screen without profile identity or tabs", async () => {
+  vi.mocked(getMySkills).mockResolvedValueOnce({
+    me: { id: "17", role: "Employee", skills: [{ name: "CSS", mastery: "Competent", categoryId: "1" }] },
+    skillCategories: [{ id: "1", name: "Frontend", order: 1 }],
+    catalog: [],
+  });
+  const page = await renderPage(<SkillsPage />);
+  expect(page.getByRole("heading", { name: "Skills" })).toBeVisible();
+  expect(page.getByRole("region", { name: "Frontend" })).toHaveTextContent("CSS Competent");
+  expect(page.getByRole("button", { name: "Add skill" })).toBeEnabled();
+  expect(page.queryByRole("navigation")).not.toBeInTheDocument();
+});
+
+it("offers a retry in the standalone Languages section when the profile request fails", async () => {
+  vi.mocked(getMyLanguages).mockResolvedValueOnce(null);
+  const page = await renderPage(<LanguagesPage />);
+  expect(page.getByRole("heading", { name: "Languages" })).toBeVisible();
+  expect(page.getByRole("heading", { name: "Current Languages" })).toBeVisible();
+  expect(page.getByRole("alert")).toHaveTextContent("Failed to load languages");
+  expect(page.getByRole("button", { name: "Retry" })).toBeInTheDocument();
 });
 
 it("shows every language with its proficiency in a single read-only section", async () => {

@@ -1,16 +1,10 @@
 
-import { requireSession } from "@/lib/session";
+import type { Metadata } from "next";
 
-export default async function LanguagesPage() {
-  await requireSession("/languages");
+import { MyQualificationsPage } from "../employees/[employeeId]/my-qualifications-page";
 
-  return (
-    <section>
-      <h1 className="text-xl font-medium">Languages</h1>
+export const metadata: Metadata = { title: "Languages | CV Builder" };
 
-      <p className="mt-4 text-sm text-[#888888]">
-        Languages management will be available here.
-      </p>
-    </section>
-  );
+export default function LanguagesPage() {
+  return <MyQualificationsPage tab="languages" />;
 }

@@ -124,6 +124,27 @@ const EMPLOYEE_LANGUAGES_QUERY = gql`
   }
 `;
 
+const MY_SKILLS_QUERY = gql`
+  query MySkills {
+    me {
+      id
+      role
+      skills { name categoryId mastery }
+    }
+    skillCategories { id name order }
+  }
+`;
+
+const MY_LANGUAGES_QUERY = gql`
+  query MyLanguages {
+    me {
+      id
+      role
+      languages { name proficiency }
+    }
+  }
+`;
+
 const SKILL_CATALOG = gql`
   query ProfileSkillCatalog($page: Int!) {
     catalog: skills(params: { page: $page, limit: 100, sort_by: "id" }) {
@@ -195,26 +216,57 @@ async function getProfileOptions(destination: ReturnType<typeof employeeProfileH
 export async function getEmployeeSkills(id: string, query: EmployeesQuery) {
   const result = await getEmployeeDetails<EmployeeSkillsData>(id, query, "skills", EMPLOYEE_SKILLS_QUERY);
   if (result.status !== "found" || !ownsQualifications(result.data)) return result;
-  const catalog = await getQualificationCatalog<SkillOption>(id, query, "skills", SKILL_CATALOG);
+  const catalog = await getQualificationCatalog<SkillOption>(employeeProfileHref(id, query, "skills"), SKILL_CATALOG);
   return { ...result, data: { ...result.data, catalog } };
 }
 
 export async function getEmployeeLanguages(id: string, query: EmployeesQuery) {
   const result = await getEmployeeDetails<EmployeeLanguagesData>(id, query, "languages", EMPLOYEE_LANGUAGES_QUERY);
   if (result.status !== "found" || !ownsQualifications(result.data)) return result;
-  const catalog = await getQualificationCatalog<CatalogOption>(id, query, "languages", LANGUAGE_CATALOG);
+  const catalog = await getQualificationCatalog<CatalogOption>(employeeProfileHref(id, query, "languages"), LANGUAGE_CATALOG);
   return { ...result, data: { ...result.data, catalog } };
 }
 
-function ownsQualifications({ me, user }: { me?: Viewer; user: { id?: string } }) {
+export function ownsQualifications({ me, user }: { me?: Viewer; user: { id?: string } }) {
   return me?.role === "Employee" && me.id === user.id;
 }
 
-async function getQualificationCatalog<Option extends CatalogOption>(
-  id: string, query: EmployeesQuery, tab: "skills" | "languages", document: DocumentNode,
+export function getMySkills() {
+  return getMyQualifications<{ me: Viewer & { skills: EmployeeSkill[] }; skillCategories: SkillCategory[] }, SkillOption>(
+    "/skills", MY_SKILLS_QUERY, SKILL_CATALOG,
+  );
+}
+
+export function getMyLanguages() {
+  return getMyQualifications<{ me: Viewer & { languages: EmployeeLanguage[] } }, CatalogOption>(
+    "/languages", MY_LANGUAGES_QUERY, LANGUAGE_CATALOG,
+  );
+}
+
+async function getMyQualifications<Data extends { me: Viewer }, Option extends CatalogOption>(
+  destination: "/skills" | "/languages", document: DocumentNode, catalogDocument: DocumentNode,
 ) {
-  const destination = employeeProfileHref(id, query, tab);
   const token = await readAccessToken(destination);
+  let details;
+  try {
+    const { data } = await createApolloClient().query<Data>({
+      query: document, ...authenticatedRequest(token),
+    });
+    if (data?.me.role !== "Employee" || !isEmployeeId(data.me.id)) return null;
+    details = data;
+  } catch (error) {
+    if (isRejected(error, "unauthorized")) return redirectForSession(destination);
+    return null;
+  }
+
+  const catalog = await getQualificationCatalog<Option>(destination, catalogDocument, token);
+  return { ...details, catalog };
+}
+
+async function getQualificationCatalog<Option extends CatalogOption>(
+  destination: Parameters<typeof readAccessToken>[0], document: DocumentNode, accessToken?: string,
+) {
+  const token = accessToken ?? await readAccessToken(destination);
   const client = createApolloClient();
   const options: Option[] = [];
   try {

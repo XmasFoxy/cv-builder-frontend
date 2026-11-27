@@ -2,7 +2,7 @@ export const verificationPath = "/verify-email";
 export const settingsPath = "/settings";
 
 function preservesDestination(path: string | null) {
-  return path === verificationPath || path === settingsPath;
+  return path === verificationPath || path === settingsPath || path === "/skills" || path === "/languages";
 }
 
 export function loginHref(path: string) {
