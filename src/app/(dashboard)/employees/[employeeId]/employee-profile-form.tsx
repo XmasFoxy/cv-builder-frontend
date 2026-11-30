@@ -48,6 +48,8 @@ export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
       reset(values);
       setSaved(true);
       setOutcome("Profile updated");
+    } else if (result === "partial") {
+      setOutcome("Department and position were saved. Try again to save your name.");
     } else {
       setOutcome(result === "expired" ? "Sign in again to update your profile." : "Failed to update profile. Please try again.");
     }
