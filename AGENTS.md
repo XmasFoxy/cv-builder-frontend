@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## CV Builder
+
+Задание выполняется только во фронтенде. Интегрируйся с исходным GraphQL API. Правки исходников, схемы и миграций бэкенда, а также коммиты и PR с такими правками запрещены. Локальные проверки запускай на исходной версии API.
