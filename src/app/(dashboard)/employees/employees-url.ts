@@ -1,4 +1,4 @@
-export type EmployeesSortField = "first_name" | "last_name";
+export type EmployeesSortField = "first_name" | "last_name" | "department" | "position";
 
 export type EmployeesSort = {
   sort_by: EmployeesSortField;
@@ -58,7 +58,7 @@ export function readEmployeesQuery(params: Record<string, SearchParam>): Employe
 
 export function readEmployeesSort(sortBy: SearchParam, sortOrder: SearchParam): EmployeesSort | undefined {
   if (
-    (sortBy === "first_name" || sortBy === "last_name") &&
+    (sortBy === "first_name" || sortBy === "last_name" || sortBy === "department" || sortBy === "position") &&
     (sortOrder === "ASC" || sortOrder === "DESC")
   ) {
     return { sort_by: sortBy, sort_order: sortOrder };

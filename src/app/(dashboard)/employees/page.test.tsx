@@ -74,7 +74,7 @@ it("keeps the table headers visible while loading employees", () => {
   expect(within(table).getByRole("status")).toHaveTextContent("Loading employees…");
 });
 
-it("uses the API page and limit and keeps search and sort in pagination links", async () => {
+it.each(["last_name", "department", "position"] as const)("keeps search and %s sorting in pagination links", async (field) => {
   const employee = {
     id: "3",
     email: "ada+team@example.test",
@@ -89,7 +89,7 @@ it("uses the API page and limit and keeps search and sort in pagination links", 
     limit: 2,
     total_pages: 3,
   });
-  const sort = { sort_by: "last_name", sort_order: "DESC" } as const;
+  const sort = { sort_by: field, sort_order: "DESC" } as const;
   const query = { page: 2, search: "ada+team", sort };
   const stream = await renderToReadableStream(<EmployeesResults query={query} />);
   await stream.allReady;
@@ -100,35 +100,45 @@ it("uses the API page and limit and keeps search and sort in pagination links", 
   expect(getEmployees).toHaveBeenLastCalledWith(query);
   const rows = within(results).getAllByRole("link", { name: "View profile for Ada Lovelace" });
   expect(rows.map((link) => link.getAttribute("href"))).toEqual([
-    "/employees/3?search=ada%2Bteam&page=2&sort_by=last_name&sort_order=DESC",
-    "/employees/4?search=ada%2Bteam&page=2&sort_by=last_name&sort_order=DESC",
+    `/employees/3?search=ada%2Bteam&page=2&sort_by=${field}&sort_order=DESC`,
+    `/employees/4?search=ada%2Bteam&page=2&sort_by=${field}&sort_order=DESC`,
   ]);
   expect(within(results).getByText(/Showing/)).toHaveTextContent("Showing 3–4 of 6 employees");
   const pagination = within(results).getByRole("navigation", { name: "Employees pagination" });
   expect(within(pagination).getByText("Page 2 of 3")).toHaveAttribute("aria-current", "page");
   expect(within(pagination).getByRole("link", { name: "Previous" }))
-    .toHaveAttribute("href", "/employees?search=ada%2Bteam&sort_by=last_name&sort_order=DESC");
+    .toHaveAttribute("href", `/employees?search=ada%2Bteam&sort_by=${field}&sort_order=DESC`);
   expect(within(pagination).getByRole("link", { name: "Next" }))
-    .toHaveAttribute("href", "/employees?search=ada%2Bteam&page=3&sort_by=last_name&sort_order=DESC");
+    .toHaveAttribute("href", `/employees?search=ada%2Bteam&page=3&sort_by=${field}&sort_order=DESC`);
 });
 
-it("marks the active sort and links to page one with the search intact", () => {
-  render(<EmployeesTable search="Ada Lovelace" sort={{ sort_by: "first_name", sort_order: "ASC" }} />);
+it.each([
+  ["First Name", "first_name", "ASC", "ascending", "DESC", "descending"],
+  ["Department", "department", "ASC", "ascending", "DESC", "descending"],
+  ["Position", "position", "DESC", "descending", "ASC", "ascending"],
+] as const)("marks active %s sorting and keeps search on page one", (label, field, order, direction, nextOrder, nextDirection) => {
+  render(<EmployeesTable search="Ada Lovelace" sort={{ sort_by: field, sort_order: order }} />);
 
-  const firstName = screen.getByRole("columnheader", { name: /First Name/ });
+  const activeHeader = screen.getByRole("columnheader", { name: new RegExp(label) });
   const lastName = screen.getByRole("columnheader", { name: /Last Name/ });
-  expect(firstName).toHaveAttribute("aria-sort", "ascending");
+  expect(activeHeader).toHaveAttribute("aria-sort", direction);
   expect(lastName).not.toHaveAttribute("aria-sort");
-  expect(within(firstName).getByRole("link", { name: "First Name, sort descending" }))
-    .toHaveAttribute("href", "/employees?search=Ada+Lovelace&sort_by=first_name&sort_order=DESC");
+  expect(within(activeHeader).getByRole("link", { name: `${label}, sort ${nextDirection}` }))
+    .toHaveAttribute("href", `/employees?search=Ada+Lovelace&sort_by=${field}&sort_order=${nextOrder}`);
   expect(within(lastName).getByRole("link", { name: "Last Name, sort ascending" }))
     .toHaveAttribute("href", "/employees?search=Ada+Lovelace&sort_by=last_name&sort_order=ASC");
-  expect(screen.getAllByRole("link")).toHaveLength(2);
+  expect(screen.getAllByRole("link")).toHaveLength(4);
 });
 
 it.each([
   ["department", "ASC"],
   ["position", "DESC"],
+] as const)("reads %s sorting from the URL", (field, direction) => {
+  expect(readEmployeesSort(field, direction)).toEqual({ sort_by: field, sort_order: direction });
+});
+
+it.each([
+  ["email", "ASC"],
   ["first_name", "up"],
   ["last_name", undefined],
   [["first_name", "last_name"], "DESC"],

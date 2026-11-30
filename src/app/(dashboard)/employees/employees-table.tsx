@@ -14,8 +14,8 @@ const columns: { label: string; sortField?: EmployeesSortField }[] = [
   { label: "First Name", sortField: "first_name" },
   { label: "Last Name", sortField: "last_name" },
   { label: "Email" },
-  { label: "Department" },
-  { label: "Position" },
+  { label: "Department", sortField: "department" },
+  { label: "Position", sortField: "position" },
   { label: "Profile" },
 ];
 
