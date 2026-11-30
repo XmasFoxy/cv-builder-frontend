@@ -28,21 +28,16 @@ export async function POST(request: Request, { params }: RouteContext<"/cvs/[cvI
     document ??= await request.text();
     if (!document) return new Response(null, { status: 400, headers: noStore });
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body class="cv-preview-print">${document}</body></html>`;
-    const auth = authenticatedRequest(token);
     let encoded: string | undefined;
     try {
       const { data } = await createApolloClient().mutate<{ exportPdf: string }>({
         mutation: EXPORT_PDF,
-        variables: { pdf: { cvId, html, margin: { top: "14mm", bottom: "14mm", left: "15mm", right: "15mm" } } },
-        ...auth,
-        context: { ...auth.context, fetchOptions: { ...auth.context.fetchOptions, signal: AbortSignal.timeout(35_000) } },
+        variables: { pdf: { html, margin: { top: "14mm", bottom: "14mm", left: "15mm", right: "15mm" } } },
+        ...authenticatedRequest(token, 35_000),
       });
       encoded = data?.exportPdf;
     } catch (error) {
       if (isRejected(error, "unauthorized")) return "expired";
-      if (isRejected(error, "notOwnCv") || isRejected(error, "cvNotFound")) {
-        return new Response(null, { status: 404, headers: noStore });
-      }
     }
     if (!encoded) return new Response(null, { status: 502, headers: noStore });
 

@@ -4,9 +4,11 @@ import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { createApolloClient } from "@/lib/apollo-client";
 import { authenticatedRequest, readAccessToken, redirectForSession } from "@/lib/session";
 
-import { employeesHref, type EmployeesQuery } from "./employees-url";
+import { employeesHref, type EmployeesQuery, type EmployeesSort } from "./employees-url";
 
 const EMPLOYEES_LIMIT = 10;
+const DIRECTORY_BATCH_SIZE = 100;
+const directoryNameOrder = new Intl.Collator("en", { sensitivity: "base", numeric: true });
 
 export type Employee = {
   id: string;
@@ -57,20 +59,60 @@ const EMPLOYEES_QUERY = gql`
 export async function getEmployees({ search, page, sort }: EmployeesQuery) {
   const destination = employeesHref({ search, page, sort });
   const token = await readAccessToken(destination);
+  const client = createApolloClient();
 
-  try {
-    const { data } = await createApolloClient().query<{ users: EmployeesResult }>({
+  async function loadPage(
+    page: number,
+    limit: number,
+    order?: { sort_by: EmployeesSort["sort_by"] | "id"; sort_order: EmployeesSort["sort_order"] },
+  ) {
+    const { data } = await client.query<{ users: EmployeesResult }>({
       query: EMPLOYEES_QUERY,
-      variables: { params: { search: search || undefined, page, limit: EMPLOYEES_LIMIT, ...sort } },
+      variables: { params: { search: search || undefined, page, limit, ...order } },
       ...authenticatedRequest(token),
     });
-    if (data?.users) return data.users;
+    if (!data?.users) throw new Error("The employees query returned no data");
+    return data.users;
+  }
+
+  try {
+    const field = sort?.sort_by;
+    if (!sort || (field !== "department" && field !== "position")) {
+      return await loadPage(page, EMPLOYEES_LIMIT, sort);
+    }
+
+    // The API sorts by user columns. Read every matching page before ordering relation names.
+    const byId = { sort_by: "id", sort_order: "ASC" } as const;
+    const firstBatch = await loadPage(1, DIRECTORY_BATCH_SIZE, byId);
+    const employees = new Map(firstBatch.items.map((employee) => [employee.id, employee]));
+    for (let batch = 2; batch <= firstBatch.total_pages; batch++) {
+      const result = await loadPage(batch, DIRECTORY_BATCH_SIZE, byId);
+      if (result.total !== firstBatch.total) throw new Error("The employees list changed while loading");
+      for (const employee of result.items) {
+        employees.set(employee.id, employee);
+      }
+    }
+    if (employees.size !== firstBatch.total) throw new Error("The employees list changed while loading");
+
+    const direction = sort.sort_order === "ASC" ? 1 : -1;
+    const ordered = [...employees.values()].sort((left, right) => {
+      const leftName = left[field]?.name.trim() ?? "";
+      const rightName = right[field]?.name.trim() ?? "";
+      if (!leftName || !rightName) return Number(!leftName) - Number(!rightName);
+      return direction * directoryNameOrder.compare(leftName, rightName);
+    });
+    const start = (page - 1) * EMPLOYEES_LIMIT;
+    return {
+      items: ordered.slice(start, start + EMPLOYEES_LIMIT),
+      total: ordered.length,
+      page,
+      limit: EMPLOYEES_LIMIT,
+      total_pages: Math.ceil(ordered.length / EMPLOYEES_LIMIT),
+    };
   } catch (error) {
     if (CombinedGraphQLErrors.is(error) && error.errors.some(({ message }) => message === "unauthorized")) {
       return redirectForSession(destination);
     }
     throw new Error("Could not load employees", { cause: error });
   }
-
-  throw new Error("The employees query returned no data");
 }

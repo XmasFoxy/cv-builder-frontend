@@ -44,7 +44,7 @@ type CatalogOption = { id: string; name: string };
 export type SkillOption = CatalogOption & { category: { id: string } };
 type QualificationDetails<T> = { me?: Viewer; catalog?: T[] | null };
 
-const EMPLOYEE_PROFILE_QUERY = gql`
+export const EMPLOYEE_PROFILE_QUERY = gql`
   query EmployeeProfile($userId: ID!) {
     user(userId: $userId) {
       id
