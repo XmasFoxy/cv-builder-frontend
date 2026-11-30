@@ -5,6 +5,11 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LogOut, Settings, UserRound } from "lucide-react";
+
+import { signOut } from "@/app/login/logout";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { settingsPath } from "@/lib/sign-in-destination";
 
 const navigation = [
   {
@@ -32,12 +37,13 @@ const navigation = [
 export function AppSidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const qualificationPage = pathname === "/skills" || pathname === "/languages";
 
   return (
     <aside
-      className={`relative flex min-h-screen shrink-0 flex-col bg-[#f5f5f7] transition-[width] duration-200 ${
+      className={`relative flex shrink-0 flex-col transition-[width] duration-200 ${
         collapsed ? "w-[80px]" : "w-[240px]"
-      }`}
+      } ${qualificationPage ? "[font-family:var(--font-geist-sans),sans-serif]" : ""}`}
     >
       <div className="flex h-[72px] items-center gap-3 px-5">
         <Image
@@ -49,7 +55,7 @@ export function AppSidebar() {
         />
 
         {!collapsed && (
-          <span className="truncate text-base font-semibold text-[#2e2e2e]">
+          <span className="truncate text-base font-semibold">
             CV Builder
           </span>
         )}
@@ -61,7 +67,7 @@ export function AppSidebar() {
           collapsed ? "Expand sidebar" : "Collapse sidebar"
         }
         onClick={() => setCollapsed((value) => !value)}
-        className="absolute right-2 top-[77px] flex h-7 w-7 items-center justify-center rounded-md text-xl text-[#626262] hover:bg-black/5"
+        className="absolute right-2 top-[77px] flex h-7 w-7 items-center justify-center rounded-md text-xl text-(--dashboard-muted) hover:bg-(--dashboard-hover)"
       >
         {collapsed ? "›" : "‹"}
       </button>
@@ -71,18 +77,18 @@ export function AppSidebar() {
         className="mt-10 flex flex-col gap-2 pr-3"
       >
         {navigation.map((item) => {
-          const active = pathname === item.href;
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
           return (
             <Link
               key={item.href}
               href={item.href}
               title={collapsed ? item.label : undefined}
-              aria-current={active ? "page" : undefined}
+              aria-current={pathname === item.href ? "page" : active ? "location" : undefined}
               className={`flex h-12 items-center gap-4 rounded-r-full px-5 text-base transition-colors ${
                 active
-                  ? "bg-[#e3e3e6] font-medium text-[#2e2e2e]"
-                  : "text-[#626262] hover:bg-[#eaeaec]"
+                  ? "bg-(--dashboard-active) font-medium"
+                  : "text-(--dashboard-muted) hover:bg-(--dashboard-hover)"
               }`}
             >
               <Image
@@ -101,18 +107,33 @@ export function AppSidebar() {
         })}
       </nav>
 
-      <div className="mt-auto px-4 pb-7">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#cf3033] text-base font-medium text-white">
-            D
-          </div>
-
-          {!collapsed && (
-            <span className="truncate text-base text-[#454545]">
-              Demo User
+      <div className="mt-auto shrink-0 px-4 pb-7">
+        <DropdownMenu>
+          <DropdownMenuTrigger type="button" aria-label="My profile"
+            className="flex w-full cursor-pointer items-center gap-3 rounded-md text-left hover:bg-(--dashboard-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#cf3033] text-white">
+              <UserRound aria-hidden="true" className="size-5" />
             </span>
-          )}
-        </div>
+            {!collapsed && <span className="truncate text-base text-(--dashboard-profile)">My Profile</span>}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="start" className="w-48 [font-family:var(--font-geist-sans),sans-serif]">
+            <DropdownMenuItem nativeButton={false} render={<Link href="/profile" prefetch={false} />}
+              className="min-h-10 gap-3 px-3 text-base">
+              <UserRound aria-hidden="true" className="size-4" /> Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem nativeButton={false}
+              render={<Link href={settingsPath} prefetch={false} aria-current={pathname === settingsPath ? "page" : undefined} />}
+              className="min-h-10 gap-3 px-3 text-base">
+              <Settings aria-hidden="true" className="size-4" /> Settings
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<button type="submit" form="sidebar-logout" />} nativeButton
+              className="min-h-10 w-full gap-3 px-3 text-base">
+              <LogOut aria-hidden="true" className="size-4" /> Logout
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <form id="sidebar-logout" action={signOut} />
       </div>
     </aside>
   );

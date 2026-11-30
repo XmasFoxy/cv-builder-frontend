@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { AuthField } from "@/components/auth/auth-field";
 import { AuthActions, AuthLayout } from "@/components/auth/auth-layout";
+import { afterSignIn } from "@/lib/sign-in-destination";
 
 import {
   loginSchema,
@@ -37,7 +38,7 @@ export default function LoginPage() {
 
     if (result === "success") {
       const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(next === "/verify-email" ? next : "/employees");
+      router.replace(afterSignIn(next));
       return;
     }
 

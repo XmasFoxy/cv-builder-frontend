@@ -28,6 +28,7 @@ async function submitLogin(email = credentials.email) {
 describe("LoginPage", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    window.history.replaceState(null, "", "/login");
     render(<LoginPage />);
   });
 
@@ -57,14 +58,17 @@ describe("LoginPage", () => {
     expect(signIn).not.toHaveBeenCalled();
   });
 
-  it("keeps sign in disabled when the password is shorter than six characters", async () => {
+  it("allows an existing account to use a password below the new-password minimum", async () => {
+    vi.mocked(signIn).mockResolvedValue("success");
     const user = userEvent.setup();
     await user.type(screen.getByRole("textbox", { name: "Email" }), credentials.email);
-    await user.type(screen.getByLabelText("Password"), "12345");
+    await user.type(screen.getByLabelText("Password"), credentials.password.slice(0, 5));
     await user.tab();
 
-    expect(await screen.findByText("Password must be at least 6 characters long")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "SIGN IN" })).toBeDisabled();
+    const submit = screen.getByRole("button", { name: "SIGN IN" });
+    await waitFor(() => expect(submit).toBeEnabled());
+    await user.click(submit);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/employees"));
   });
 
   it("shows an error when credentials are invalid", async () => {
@@ -81,5 +85,17 @@ describe("LoginPage", () => {
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/employees"));
     expect(signIn).toHaveBeenCalledExactlyOnceWith(credentials);
+  });
+
+  it.each([
+    ["/settings", "/settings"],
+    ["/verify-email", "/verify-email"],
+    ["//example.test/settings", "/employees"],
+  ])("validates the post-login destination %s", async (destination, expected) => {
+    window.history.replaceState(null, "", `/login?next=${encodeURIComponent(destination)}`);
+    vi.mocked(signIn).mockResolvedValue("success");
+    await submitLogin();
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(expected));
   });
 });

@@ -3,8 +3,11 @@ import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import type { CvDetailsDestination, CvsDestination } from "@/app/(dashboard)/cvs/cvs-url";
+import type { EmployeeProfileDestination } from "@/app/(dashboard)/employees/employees-url";
 import { createApolloClient } from "@/lib/apollo-client";
-import { accessCookie, refreshCookie, type SessionTokens } from "@/lib/session-cookies";
+import { accessCookie, refreshCookie, writeSession, type SessionTokens } from "@/lib/session-cookies";
+import { loginHref, settingsPath, verificationPath } from "@/lib/sign-in-destination";
 
 // The backend has no session query. Its protected languages field runs the access guard.
 const VERIFY_ACCESS = gql`
@@ -24,20 +27,22 @@ const UPDATE_TOKEN = gql`
   }
 `;
 
-export const dashboardPaths = ["/employees", "/skills", "/languages", "/cvs"] as const;
+export const dashboardPaths = ["/employees", "/skills", "/languages", "/cvs", "/profile", settingsPath] as const;
 type DashboardPath = (typeof dashboardPaths)[number];
+type ProtectedPath = DashboardPath | typeof verificationPath;
+type SessionDestination = ProtectedPath | `/employees?${string}` | EmployeeProfileDestination | CvsDestination | CvDetailsDestination;
 
-export function authenticatedRequest(token: string) {
+export function authenticatedRequest(token: string, timeout = 8000) {
   return {
     fetchPolicy: "no-cache" as const,
     context: {
       headers: { authorization: `Bearer ${token}` },
-      fetchOptions: { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) },
+      fetchOptions: { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(timeout) },
     },
   };
 }
 
-function isRejected(error: unknown, message: string) {
+export function isRejected(error: unknown, message: string) {
   return CombinedGraphQLErrors.is(error) &&
     error.errors.some((item) => item.message === message);
 }
@@ -75,14 +80,42 @@ export async function refreshSession(token: string) {
   }
 }
 
-export async function requireSession(path: DashboardPath) {
+export async function requireSession(path: ProtectedPath) {
+  const access = await readAccessToken(path);
+  if (await verifyAccess(access)) return;
+
+  return redirectForSession(path);
+}
+
+export async function readAccessToken(path: SessionDestination) {
+  const access = (await cookies()).get(accessCookie)?.value;
+  return access || redirectForSession(path);
+}
+
+export async function withMutationSession<Result>(submit: (token: string) => Promise<Result>) {
   const store = await cookies();
   const access = store.get(accessCookie)?.value;
-  if (access && await verifyAccess(access)) return;
+  const result = access ? await submit(access) : "expired";
+  if (result !== "expired") return result;
 
+  // An authentication rejection happens before the mutation runs, so it is safe to retry once.
+  const token = store.get(refreshCookie)?.value;
+  if (!token) return "expired";
+  try {
+    const session = await refreshSession(token);
+    if (!session) return "expired";
+    writeSession(store, session);
+    return await submit(session.access_token);
+  } catch {
+    return "unavailable";
+  }
+}
+
+export async function redirectForSession(path: SessionDestination): Promise<never> {
+  const store = await cookies();
   if (store.get(refreshCookie)?.value) {
     redirect(`/api/auth/refresh?next=${encodeURIComponent(path)}`);
   }
 
-  redirect("/login");
+  redirect(loginHref(path));
 }

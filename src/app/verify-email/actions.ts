@@ -1,16 +1,15 @@
 "use server";
 
-import { CombinedGraphQLErrors } from "@apollo/client/errors";
-import { cookies } from "next/headers";
+import { headers } from "next/headers";
 
-import { VERIFY_MAIL_MUTATION } from "@/graphql/auth";
+import { SEND_VERIFICATION_MUTATION, VERIFY_MAIL_MUTATION } from "@/graphql/auth";
 import { createApolloClient } from "@/lib/apollo-client";
-import { authenticatedRequest, refreshSession } from "@/lib/session";
-import { accessCookie, refreshCookie, writeSession } from "@/lib/session-cookies";
+import { authenticatedRequest, isRejected, withMutationSession } from "@/lib/session";
 
-type VerificationResult = "success" | "invalid" | "expired" | "sign-in" | "unavailable";
+type VerificationResult = "success" | "invalid" | "expired" | "unavailable";
+type SendResult = "sent" | "already-verified" | "expired" | "unavailable";
 
-async function confirmWithToken(otp: string, token: string): Promise<VerificationResult> {
+async function confirmWithToken(otp: string, token: string): Promise<VerificationResult | "code-expired"> {
   try {
     const { data } = await createApolloClient().mutate<{ verifyMail: null }, { mail: { otp: string } }>({
       mutation: VERIFY_MAIL_MUTATION,
@@ -19,35 +18,48 @@ async function confirmWithToken(otp: string, token: string): Promise<Verificatio
     });
     return data?.verifyMail === null ? "success" : "unavailable";
   } catch (error) {
-    if (CombinedGraphQLErrors.is(error)) {
-      const messages = error.errors.map(({ message }) => message);
-      if (messages.includes("unauthorized")) return "sign-in";
-      if (messages.includes("otpExpired")) return "expired";
-      if (messages.includes("mailNotFound")) return "invalid";
-    }
+    if (isRejected(error, "unauthorized")) return "expired";
+    if (isRejected(error, "otpExpired")) return "code-expired";
+    if (isRejected(error, "mailNotFound")) return "invalid";
     return "unavailable";
   }
 }
 
-export async function verifyEmail(otp: string): Promise<VerificationResult> {
+export async function verifyEmail(otp: string): Promise<VerificationResult | "sign-in"> {
   if (typeof otp !== "string" || !/^\d{6}$/.test(otp)) return "invalid";
 
   try {
-    const store = await cookies();
-    const access = store.get(accessCookie)?.value;
-    if (access) {
-      const result = await confirmWithToken(otp, access);
-      if (result !== "sign-in") return result;
-    }
+    const result = await withMutationSession((token) => confirmWithToken(otp, token));
+    if (result === "expired") return "sign-in";
+    return result === "code-expired" ? "expired" : result;
+  } catch {
+    return "unavailable";
+  }
+}
 
-    const refresh = store.get(refreshCookie)?.value;
-    if (!refresh) return "sign-in";
+export async function sendVerificationEmail(email: string): Promise<SendResult> {
+  if (typeof email !== "string" || !email) return "unavailable";
 
-    const tokens = await refreshSession(refresh);
-    if (!tokens) return "sign-in";
+  try {
+    const origin = (await headers()).get("origin");
+    if (!origin) return "unavailable";
 
-    writeSession(store, tokens);
-    return await confirmWithToken(otp, tokens.access_token);
+    return await withMutationSession(async (token): Promise<SendResult> => {
+      const request = authenticatedRequest(token, 20_000);
+      try {
+        const { data } = await createApolloClient().mutate<{ sendVerification: null }, { email: string }>({
+          mutation: SEND_VERIFICATION_MUTATION,
+          variables: { email },
+          ...request,
+          context: { ...request.context, headers: { ...request.context.headers, origin } },
+        });
+        return data?.sendVerification === null ? "sent" : "unavailable";
+      } catch (error) {
+        if (isRejected(error, "unauthorized")) return "expired";
+        if (isRejected(error, "emailAlreadyVerified")) return "already-verified";
+        return "unavailable";
+      }
+    });
   } catch {
     return "unavailable";
   }

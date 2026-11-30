@@ -1,15 +1,9 @@
-import { requireSession } from "@/lib/session";
+import type { Metadata } from "next";
 
-export default async function SkillsPage() {
-  await requireSession("/skills");
+import { MyQualificationsPage } from "../employees/[employeeId]/my-qualifications-page";
 
-  return (
-    <section>
-      <h1 className="text-xl font-medium">Skills</h1>
+export const metadata: Metadata = { title: "Skills | CV Builder" };
 
-      <p className="mt-4 text-sm text-[#888888]">
-        Skills management will be available here.
-      </p>
-    </section>
-  );
+export default function SkillsPage() {
+  return <MyQualificationsPage tab="skills" />;
 }

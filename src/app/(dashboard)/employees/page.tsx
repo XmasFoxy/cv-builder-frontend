@@ -1,15 +1,15 @@
-import { requireSession } from "@/lib/session";
+import { EmployeesResults } from "./employees-results";
+import { EmployeesSearch } from "./employees-search";
+import { readEmployeesQuery } from "./employees-url";
 
-export default async function EmployeesPage() {
-  await requireSession("/employees");
+export default async function EmployeesPage({ searchParams }: PageProps<"/employees">) {
+  const query = readEmployeesQuery(await searchParams);
 
   return (
-    <section>
-      <h1 className="text-xl font-medium">Employees</h1>
-
-      <p className="mt-4 text-sm text-[#888888]">
-        Employees will be displayed here.
-      </p>
+    <section className="font-[family-name:var(--font-geist-sans)]">
+      <h1 className="text-base font-medium">Employees</h1>
+      <EmployeesSearch search={query.search} sort={query.sort} />
+      <EmployeesResults query={query} />
     </section>
   );
 }
