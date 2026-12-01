@@ -4,11 +4,13 @@ import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { useTranslation } from "@/components/providers/language-provider";
 import { Input } from "@/components/ui/input";
 
 import { cvsHref, readCvsQuery, type CvsQuery } from "./cvs-url";
 
 export function CvsSearch({ search, sortOrder }: Pick<CvsQuery, "search" | "sortOrder">) {
+  const t = useTranslation();
   const router = useRouter();
   const [draft, setDraft] = useState({ value: search, committed: search, submitted: search });
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -62,10 +64,10 @@ export function CvsSearch({ search, sortOrder }: Pick<CvsQuery, "search" | "sort
       )}
       <Search aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-3 my-auto size-5 text-muted-foreground" />
       <Input
-        aria-label="Search CVs by name"
+        aria-label={t("Search CVs by name")}
         type="search"
         name="search"
-        placeholder="Search"
+        placeholder={t("Search")}
         value={draft.value}
         onChange={(event) => {
           const value = event.target.value;

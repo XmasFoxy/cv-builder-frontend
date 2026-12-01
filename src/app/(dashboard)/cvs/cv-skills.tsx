@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -16,6 +17,7 @@ export function CvSkills({ cvId, skills, ownerSkills, categories }: {
   ownerSkills: EmployeeSkill[];
   categories: SkillCategory[];
 }) {
+  const t = useTranslation();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [announcement, setAnnouncement] = useState("");
@@ -39,12 +41,12 @@ export function CvSkills({ cvId, skills, ownerSkills, categories }: {
 
   return (
     <div className="space-y-8 pt-4">
-      {skills.length === 0 && <p className="text-muted-foreground">No skills added yet</p>}
+      {skills.length === 0 && <p className="text-muted-foreground"><LocalizedText message="No skills added yet" /></p>}
       {groups.map(({ id, name, items }) => {
         const header = `${headingId}-${id ?? "uncategorized"}`;
         return (
           <section key={id ?? "uncategorized"} aria-labelledby={header}>
-            <h2 id={header} className="text-base">{name}</h2>
+            <h2 id={header} className="text-base">{id ? name : t(name)}</h2>
             <ul role="list" className="mt-4 grid gap-x-4 gap-y-1 @lg:grid-cols-2 @4xl:grid-cols-3">
               {items.map((skill) => {
                 const pressed = selectedNames.includes(skill.name);
@@ -53,7 +55,7 @@ export function CvSkills({ cvId, skills, ownerSkills, categories }: {
                     <LevelIndicator level={masteryLevels[skill.mastery]} />
                     <span className="min-w-0 wrap-anywhere">
                       <span className="block">{skill.name}</span>{" "}
-                      <span className="block text-xs">{skillMasteryLabels[skill.mastery]}</span>
+                      <span className="block text-xs">{t(skillMasteryLabels[skill.mastery])}</span>
                     </span>
                   </>
                 );
@@ -69,7 +71,7 @@ export function CvSkills({ cvId, skills, ownerSkills, categories }: {
                     ) : (
                       <CvSkillDialog cvId={cvId} intent={{ action: "update", skill }}
                         trigger={<Button variant="ghost" className={className}>{contents}</Button>}
-                        onSaved={() => setAnnouncement(`${skill.name} updated`)} />
+                        onSaved={() => setAnnouncement(t("{name} updated", { name: skill.name }))} />
                     )}
                   </li>
                 );
@@ -81,14 +83,14 @@ export function CvSkills({ cvId, skills, ownerSkills, categories }: {
       <div ref={toolbar} tabIndex={-1} className="mt-12 flex flex-wrap items-center justify-end gap-x-6 gap-y-2">
         {selecting ? (
           <>
-            <Button variant="ghost" className="h-11 px-4 uppercase" onClick={exitSelection}>Cancel</Button>
+            <Button variant="ghost" className="h-11 px-4 uppercase" onClick={exitSelection}><LocalizedText message="Cancel" /></Button>
             <CvSkillDialog cvId={cvId} intent={{ action: "remove", names: selectedNames }}
               trigger={<Button variant="ghost" disabled={selectedNames.length === 0}
                 className="h-11 gap-3 px-4 text-[#b31f24] uppercase">
-                <Trash2 aria-hidden="true" /> Remove ({selectedNames.length})
+                <Trash2 aria-hidden="true" /> {t("Remove ({count})", { count: selectedNames.length })}
               </Button>}
               onSaved={() => {
-                setAnnouncement(`${selectedNames.length} ${selectedNames.length === 1 ? "skill" : "skills"} removed`);
+                setAnnouncement(t(selectedNames.length === 1 ? "{count} skill removed" : "{count} skills removed", { count: selectedNames.length }));
                 exitSelection();
               }} />
           </>
@@ -96,12 +98,12 @@ export function CvSkills({ cvId, skills, ownerSkills, categories }: {
           <>
             <CvSkillDialog cvId={cvId} intent={{ action: "add", options }}
               trigger={<Button variant="ghost" className="h-11 gap-3 px-4 text-muted-foreground uppercase">
-                <Plus aria-hidden="true" /> Add skill
+                <Plus aria-hidden="true" /> <LocalizedText message="Add skill" />
               </Button>}
-              onSaved={() => setAnnouncement("Skill added")} />
+              onSaved={() => setAnnouncement(t("Skill added"))} />
             <Button variant="ghost" disabled={skills.length === 0} className="h-11 gap-3 px-4 text-[#b31f24] uppercase"
-              onClick={() => { setSelecting(true); setAnnouncement("Select skills to remove"); }}>
-              <Trash2 aria-hidden="true" /> Remove skills
+              onClick={() => { setSelecting(true); setAnnouncement(t("Select skills to remove")); }}>
+              <Trash2 aria-hidden="true" /> <LocalizedText message="Remove skills" />
             </Button>
           </>
         )}

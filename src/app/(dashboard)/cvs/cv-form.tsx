@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
 import Link from "next/link";
@@ -39,6 +40,7 @@ export function CvForm({ initial, cancelHref, onSave }: {
   cancelHref?: CvsDestination;
   onSave: (fields: CreateCvFields) => Promise<string | undefined>;
 }) {
+  const t = useTranslation();
   const id = useId();
   const saving = useRef(false);
   const [message, setMessage] = useState("");
@@ -81,28 +83,28 @@ export function CvForm({ initial, cancelHref, onSave }: {
         const size = name === "description" ? "min-h-44 px-3 py-4 md:text-base" : "h-12 px-3 md:text-base";
         return (
           <div key={name} className="grid gap-1">
-            <label htmlFor={fieldId} className="px-4 text-xs text-muted-foreground">{label}</label>
+            <label htmlFor={fieldId} className="px-4 text-xs text-muted-foreground">{t(label)}</label>
             <Control {...register(name)} id={fieldId} required readOnly={isSubmitting}
               aria-invalid={Boolean(error)} aria-describedby={error ? `${fieldId}-error` : undefined}
               className={`${size} rounded-none border-[var(--cvs-divider)]`} />
-            {error && <p id={`${fieldId}-error`} className="text-sm text-destructive">{error}</p>}
+            {error && <p id={`${fieldId}-error`} className="text-sm text-destructive">{t(error)}</p>}
           </div>
         );
       })}
-      {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
+      {message && <p role="alert" className="text-sm text-destructive">{t(message)}</p>}
       <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
-        {saved && <p role="status" className="text-sm">CV updated</p>}
+        {saved && <p role="status" className="text-sm"><LocalizedText message="CV updated" /></p>}
         {cancelHref && (
           <Link href={cancelHref} prefetch={false} aria-disabled={isSubmitting}
             onClick={(event) => { if (isSubmitting) event.preventDefault(); }}
             onNavigate={() => { reset(); setMessage(""); }}
             className={cn(buttonVariants({ variant: "outline" }), "h-12 min-w-40 rounded-full uppercase aria-disabled:opacity-50")}>
-            Cancel
+            <LocalizedText message="Cancel" />
           </Link>
         )}
         <Button type="submit" disabled={!isValid || isSubmitting || (isEditing && !isDirty)}
           className="h-12 min-w-40 rounded-full bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
-          {isSubmitting ? pendingAction : action}
+          {t(isSubmitting ? pendingAction : action)}
         </Button>
       </div>
     </form>

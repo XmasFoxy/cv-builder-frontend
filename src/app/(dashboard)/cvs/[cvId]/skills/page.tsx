@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/providers/language-provider";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -44,7 +45,7 @@ async function SkillsContent({ cvId, query }: { cvId: string; query: CvsQuery })
         <CvSkills key={cv.id} cvId={cv.id} skills={cv.skills} ownerSkills={cv.ownerSkills} categories={cv.categories} />
       ) : (
         <div className="mt-8 text-center">
-          <p role="alert">Failed to load skills</p>
+          <p role="alert"><LocalizedText message="Failed to load skills" /></p>
           <RetryButton />
         </div>
       )}
@@ -55,7 +56,7 @@ async function SkillsContent({ cvId, query }: { cvId: string; query: CvsQuery })
 function CvSkillsLoading() {
   return (
     <div role="status" className="mx-auto max-w-[852px] space-y-6 py-4">
-      <p>Loading CV skills…</p>
+      <p><LocalizedText message="Loading CV skills…" /></p>
       <div aria-hidden="true" className="grid gap-4 motion-safe:animate-pulse @lg:grid-cols-2 @4xl:grid-cols-3">
         {[1, 2, 3].map((item) => <div key={item} className="h-10 rounded bg-muted" />)}
       </div>

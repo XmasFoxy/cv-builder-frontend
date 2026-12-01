@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { EllipsisVertical } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -13,6 +14,7 @@ import type { CvDetailsDestination } from "./cvs-url";
 import { deleteEmployeeCv } from "./manage-cv-actions";
 
 export function CvRowActions({ cv, href }: { cv: CvSummary; href: CvDetailsDestination }) {
+  const t = useTranslation();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
@@ -41,23 +43,23 @@ export function CvRowActions({ cv, href }: { cv: CvSummary; href: CvDetailsDesti
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger ref={trigger} aria-label={`Actions for ${cv.name}`} render={<Button variant="ghost" size="icon" />}>
+        <DropdownMenuTrigger ref={trigger} aria-label={t("Actions for {name}", { name: cv.name })} render={<Button variant="ghost" size="icon" />}>
           <EllipsisVertical aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
-          <DropdownMenuItem nativeButton={false} render={<Link href={href} prefetch={false} />}>View</DropdownMenuItem>
-          <DropdownMenuItem className="text-destructive" onClick={() => { setMessage(""); setDeleteOpen(true); }}>Delete</DropdownMenuItem>
+          <DropdownMenuItem nativeButton={false} render={<Link href={href} prefetch={false} />}><LocalizedText message="View" /></DropdownMenuItem>
+          <DropdownMenuItem className="text-destructive" onClick={() => { setMessage(""); setDeleteOpen(true); }}><LocalizedText message="Delete" /></DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <Dialog open={deleteOpen} onOpenChange={(open) => { if (!pending.current) setDeleteOpen(open); }}>
         <DialogContent finalFocus={trigger} showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-          <DialogTitle>Delete CV</DialogTitle>
-          <DialogDescription className="wrap-anywhere">Are you sure you want to delete CV {cv.name}?</DialogDescription>
-          {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
+          <DialogTitle><LocalizedText message="Delete CV" /></DialogTitle>
+          <DialogDescription className="wrap-anywhere">{t("Are you sure you want to delete CV {name}?", { name: cv.name })}</DialogDescription>
+          {message && <p role="alert" className="text-sm text-destructive">{t(message)}</p>}
           <DialogFooter className="flex-row justify-end">
-            <DialogClose render={<Button variant="outline" disabled={deleting} className="uppercase" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" disabled={deleting} className="uppercase" />}><LocalizedText message="Cancel" /></DialogClose>
             <Button onClick={deleteCv} disabled={deleting} className="bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
-              {deleting ? "Deleting…" : "Confirm"}
+              {t(deleting ? "Deleting…" : "Confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

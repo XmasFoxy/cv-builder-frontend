@@ -1,3 +1,4 @@
+import { LocalizedNav, LocalizedText } from "@/components/providers/language-provider";
 import { ChevronRight, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
@@ -42,7 +43,7 @@ export async function EmployeeDetailsPage<Data extends { user: EmployeeIdentity 
 function DetailsNavigation({ employeeId, query, tab, name }: NavigationProps & { name?: string }) {
   return (
     <>
-      <nav aria-label="Breadcrumb">
+      <LocalizedNav label="Breadcrumb">
         <ol className="flex flex-wrap items-center gap-2 text-[#626262]">
           <li>
             <Link
@@ -50,7 +51,7 @@ function DetailsNavigation({ employeeId, query, tab, name }: NavigationProps & {
               prefetch={false}
               className="rounded hover:text-[#2e2e2e] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#626262]"
             >
-              Employees
+              <LocalizedText message="Employees" />
             </Link>
           </li>
           {name && (
@@ -62,11 +63,11 @@ function DetailsNavigation({ employeeId, query, tab, name }: NavigationProps & {
           )}
           <li aria-current="page" className="inline-flex items-center gap-2">
             <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
-            {employeeProfileTabs[tab]}
+            <LocalizedText message={employeeProfileTabs[tab]} />
           </li>
         </ol>
-      </nav>
-      <nav aria-label="Employee profile">
+      </LocalizedNav>
+      <LocalizedNav label="Employee profile">
         <ul className="mt-4 grid w-full max-w-[450px] grid-cols-3">
           {(Object.entries(employeeProfileTabs) as [EmployeeProfileTab, string][]).map(([key, label]) => (
             <li key={key} className="min-w-0">
@@ -76,12 +77,12 @@ function DetailsNavigation({ employeeId, query, tab, name }: NavigationProps & {
                 prefetch={false}
                 className="flex min-h-12 items-center justify-center border-b-2 border-transparent px-1 py-2 text-center text-xs font-semibold uppercase hover:text-[#b31f24] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#626262] aria-[current=page]:border-[#c42529] aria-[current=page]:text-[#b31f24] @sm:text-sm"
               >
-                {label}
+                <LocalizedText message={label} />
               </Link>
             </li>
           ))}
         </ul>
-      </nav>
+      </LocalizedNav>
     </>
   );
 }
@@ -113,12 +114,12 @@ async function DetailsContent<Data extends { user: EmployeeIdentity }>({
       <div className="mx-auto mt-12 max-w-[852px] text-center">
         {result.status === "missing" ? (
           <>
-            <h1 className="text-2xl font-medium">Employee not found</h1>
-            <p className="mt-2 text-[#626262]">The employee may have been removed from the list.</p>
+            <h1 className="text-2xl font-medium"><LocalizedText message="Employee not found" /></h1>
+            <p className="mt-2 text-[#626262]"><LocalizedText message="The employee may have been removed from the list." /></p>
           </>
         ) : (
           <>
-            <h1 className="text-2xl font-medium">{loadErrors[navigation.tab]}</h1>
+            <h1 className="text-2xl font-medium"><LocalizedText message={loadErrors[navigation.tab]} /></h1>
             <RetryButton />
           </>
         )}

@@ -5,6 +5,7 @@ import { POST } from "./route";
 
 const { mutate } = vi.hoisted(() => ({ mutate: vi.fn() }));
 vi.mock("@/lib/apollo-client", () => ({ createApolloClient: () => ({ mutate }) }));
+vi.mock("@/lib/i18n/request-locale", () => ({ getRequestLocale: async () => "uk" }));
 vi.mock("@/lib/session", () => ({
   authenticatedRequest: () => ({}),
   isRejected: vi.fn(),
@@ -40,6 +41,7 @@ it("exports the owned CV using the original PDF input and a UTF-8 attachment nam
       },
     },
   }));
+  expect(mutate.mock.calls[0][0].variables.pdf.html).toContain('<html lang="uk">');
   expect(response.headers.get("Content-Type")).toBe("application/pdf");
   expect(response.headers.get("Content-Disposition")).toContain("d%C3%A9veloppeuse.pdf");
   expect(await response.text()).toBe("%PDF-test");

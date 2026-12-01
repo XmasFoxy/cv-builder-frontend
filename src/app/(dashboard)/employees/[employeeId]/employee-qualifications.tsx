@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -70,6 +71,7 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
   indicator: Record<string, Indicator>;
   levels: QualificationLevel[];
 }) {
+  const t = useTranslation();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [announcement, setAnnouncement] = useState("");
@@ -104,14 +106,14 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
 
   return (
     <div className="mx-auto max-w-[852px] space-y-8 pt-8">
-      {!standalone && <h1 className="sr-only">{label} for {name}</h1>}
-      {kind === "skill" && items.length === 0 && <p className="text-[#626262]">No skills added yet</p>}
+      {!standalone && <h1 className="sr-only">{t("{section} for {name}", { section: t(label), name })}</h1>}
+      {kind === "skill" && items.length === 0 && <p className="text-[#626262]"><LocalizedText message="No skills added yet" /></p>}
       {groups.map((group) => {
         const header = `${headingId}-${group.id}`;
         return (
           <section key={group.id} aria-labelledby={header}>
-            <h2 id={header}>{group.name}</h2>
-            {group.items.length === 0 ? <p className="mt-4 text-[#626262]">No languages added yet</p> : (
+            <h2 id={header}>{group.id === "current-languages" || group.id === "uncategorized" ? t(group.name) : group.name}</h2>
+            {group.items.length === 0 ? <p className="mt-4 text-[#626262]"><LocalizedText message="No languages added yet" /></p> : (
               <ul role="list" className="mt-4 grid gap-x-4 @lg:grid-cols-2 @4xl:grid-cols-3">
                 {group.items.map((item) => {
                   const pressed = selectedNames.includes(item.name);
@@ -120,7 +122,7 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
                       <LevelIndicator level={indicator[item.level]} />
                       <span className="min-w-0 wrap-anywhere">
                         <span className="block">{item.name}</span>{" "}
-                        <span className="block text-xs">{levelLabels.get(item.level)}</span>
+                        <span className="block text-xs">{t(levelLabels.get(item.level) ?? item.level)}</span>
                       </span>
                     </>
                   );
@@ -136,7 +138,7 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
                         <QualificationDialog userId={userId} kind={kind} standalone={standalone} levels={levels}
                           intent={{ action: "update", ...item }}
                           trigger={<Button variant="ghost" className={itemClass}>{contents}</Button>}
-                          onSaved={() => setAnnouncement(`${item.name} updated`)} />
+                          onSaved={() => setAnnouncement(t("{name} updated", { name: item.name }))} />
                       )}
                     </li>
                   );
@@ -147,20 +149,20 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
         );
       })}
       {userId && catalog === null && (
-        <div><p role="alert">Failed to load the {kind} catalog</p><RetryButton /></div>
+        <div><p role="alert">{t(`Failed to load the ${kind} catalog`)}</p><RetryButton /></div>
       )}
       {userId && (
         <div ref={toolbar} tabIndex={-1} className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 pt-4">
           {selecting ? (
             <>
-              <Button variant="ghost" className={toolClass} onClick={exitSelection}>Cancel</Button>
+              <Button variant="ghost" className={toolClass} onClick={exitSelection}><LocalizedText message="Cancel" /></Button>
               <QualificationDialog userId={userId} kind={kind} standalone={standalone} levels={levels}
                 intent={{ action: "remove", names: selectedNames }}
                 trigger={<Button variant="ghost" disabled={selectedNames.length === 0} className={`${toolClass} text-[#b31f24]`}>
-                  <Trash2 aria-hidden="true" /> {standalone && kind === "skill" ? "Delete" : "Remove"} ({selectedNames.length})
+                  <Trash2 aria-hidden="true" /> {t(standalone && kind === "skill" ? "Delete" : "Remove")} ({selectedNames.length})
                 </Button>}
                 onSaved={() => {
-                  setAnnouncement(`${selectedNames.length} ${kind}${selectedNames.length === 1 ? "" : "s"} removed`);
+                  setAnnouncement(t(`{count} ${kind}${selectedNames.length === 1 ? "" : "s"} removed`, { count: selectedNames.length }));
                   exitSelection();
                 }} />
             </>
@@ -170,13 +172,13 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
                 <QualificationDialog userId={userId} kind={kind} standalone={standalone} levels={levels}
                   intent={{ action: "add", options }}
                   trigger={<Button variant="ghost" className={`${toolClass} text-[#626262]`}>
-                    <Plus aria-hidden="true" /> Add {kind}
+                    <Plus aria-hidden="true" /> {t(`Add ${kind}`)}
                   </Button>}
-                  onSaved={() => setAnnouncement(`${kind === "skill" ? "Skill" : "Language"} added`)} />
+                  onSaved={() => setAnnouncement(t(kind === "skill" ? "Skill added" : "Language added"))} />
               )}
               <Button ref={removeButton} variant="ghost" disabled={items.length === 0} className={`${toolClass} text-[#b31f24]`}
-                onClick={() => { setSelecting(true); setAnnouncement(`Select ${kind}s to remove`); }}>
-                <Trash2 aria-hidden="true" /> Remove {kind}s
+                onClick={() => { setSelecting(true); setAnnouncement(t(`Select ${kind}s to remove`)); }}>
+                <Trash2 aria-hidden="true" /> {t(`Remove ${kind}s`)}
               </Button>
             </>
           )}

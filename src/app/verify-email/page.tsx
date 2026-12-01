@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/providers/language-provider";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "Email verification | CV Builder" };
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<p role="status" className="p-6 text-center">Loading email verification…</p>}>
+    <Suspense fallback={<p role="status" className="p-6 text-center"><LocalizedText message="Loading email verification…" /></p>}>
       <AuthenticatedVerification />
     </Suspense>
   );

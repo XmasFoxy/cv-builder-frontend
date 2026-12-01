@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ export function QualificationDialog({ userId, kind, standalone, intent, levels, 
   trigger: ReactElement;
   onSaved: () => void;
 }) {
+  const t = useTranslation();
   const id = useId();
   const submitting = useRef(false);
   const [open, setOpen] = useState(false);
@@ -101,18 +103,18 @@ export function QualificationDialog({ userId, kind, standalone, intent, levels, 
       <DialogTrigger render={trigger} />
       <DialogContent showCloseButton={false}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto [font-family:var(--font-geist-sans),sans-serif] sm:max-w-md">
-        <DialogTitle>{title}</DialogTitle>
+        <DialogTitle>{t(title)}</DialogTitle>
         {removing && (
-          <DialogDescription>Are you sure you want to remove {count} {kind}{count === 1 ? "" : "s"}?</DialogDescription>
+          <DialogDescription>{t(`Are you sure you want to remove {count} ${kind}${count === 1 ? "" : "s"}?`, { count })}</DialogDescription>
         )}
         <form onSubmit={submit} noValidate aria-busy={pending} className="grid gap-4">
           {intent.action === "add" && intent.options.length === 0 && (
-            <p role="status" className="text-muted-foreground">No more {kind}s available.</p>
+            <p role="status" className="text-muted-foreground">{t(`No more ${kind}s available.`)}</p>
           )}
           {!removing && (
             <>
               <div className="grid gap-1.5">
-                <label htmlFor={`${id}-item`} className="font-medium">{label}</label>
+                <label htmlFor={`${id}-item`} className="font-medium">{t(label)}</label>
                 <NativeSelect id={`${id}-item`} required disabled={pending || editing}
                   value={editing ? intent.name : selected?.id ?? ""}
                   onChange={(event) => {
@@ -127,34 +129,34 @@ export function QualificationDialog({ userId, kind, standalone, intent, levels, 
                   className="w-full [&>select]:h-11">
                   {editing ? <NativeSelectOption value={intent.name}>{intent.name}</NativeSelectOption> : (
                     <>
-                      <NativeSelectOption value="">Select {kind}</NativeSelectOption>
+                      <NativeSelectOption value="">{t(`Select ${kind}`)}</NativeSelectOption>
                       {intent.options.map(({ id: optionId, name }) => (
                         <NativeSelectOption key={optionId} value={optionId}>{name}</NativeSelectOption>
                       ))}
                     </>
                   )}
                 </NativeSelect>
-                {missingItem && <p id={`${id}-item-error`} className="text-sm text-destructive">{label} is required</p>}
+                {missingItem && <p id={`${id}-item-error`} className="text-sm text-destructive">{t(`${label} is required`)}</p>}
               </div>
               <div className="grid gap-1.5">
-                <label htmlFor={`${id}-level`} className="font-medium">{levelLabel}</label>
+                <label htmlFor={`${id}-level`} className="font-medium">{t(levelLabel)}</label>
                 <NativeSelect id={`${id}-level`} required disabled={pending} value={level}
                   onChange={(event) => setLevel(event.target.value)}
                   onBlur={() => setTouched((prior) => ({ ...prior, level: true }))}
                   aria-invalid={missingLevel} aria-describedby={missingLevel ? `${id}-level-error` : undefined}
                   className="w-full [&>select]:h-11">
-                  <NativeSelectOption value="">Select {levelLabel.toLowerCase()}</NativeSelectOption>
-                  {levels.map(({ value, label }) => <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
+                  <NativeSelectOption value="">{t(`Select ${levelLabel.toLowerCase()}`)}</NativeSelectOption>
+                  {levels.map(({ value, label }) => <NativeSelectOption key={value} value={value}>{t(label)}</NativeSelectOption>)}
                 </NativeSelect>
-                {missingLevel && <p id={`${id}-level-error`} className="text-sm text-destructive">{label} {kind === "skill" ? "mastery" : "proficiency"} is required</p>}
+                {missingLevel && <p id={`${id}-level-error`} className="text-sm text-destructive">{t(`${label} ${kind === "skill" ? "mastery" : "proficiency"} is required`)}</p>}
               </div>
             </>
           )}
-          {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
+          {message && <p role="alert" className="text-sm text-destructive">{t(message)}</p>}
           <DialogFooter className="flex-row justify-end">
-            <DialogClose render={<Button variant="outline" disabled={pending} className="uppercase" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" disabled={pending} className="uppercase" />}><LocalizedText message="Cancel" /></DialogClose>
             <Button type="submit" disabled={!change || pending} className="bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
-              {pending ? "Saving…" : submitLabel}
+              {t(pending ? "Saving…" : submitLabel)}
             </Button>
           </DialogFooter>
         </form>

@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/providers/language-provider";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -45,7 +46,7 @@ async function ProjectsContent({ cvId, query, projectsQuery }: { cvId: string; q
       {cv ? <CvProjects key={cv.id} cvId={cv.id} items={cv.projects} options={options} initialQuery={projectsQuery} /> : (
         <CvProjectsTable message={
           <div className="flex flex-wrap items-center gap-3">
-            <p role="alert">Failed to load projects</p>
+            <p role="alert"><LocalizedText message="Failed to load projects" /></p>
             <RetryButton />
           </div>
         } />
@@ -59,7 +60,7 @@ function CvProjectsLoading() {
     <CvProjectsTable message={
       <p role="status" className="flex items-center gap-3">
         <span aria-hidden="true" className="size-4 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin" />
-        Loading CV projects…
+        <LocalizedText message="Loading CV projects…" />
       </p>
     } />
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText } from "@/components/providers/language-provider";
 import { useRouter } from "next/navigation";
 import { ErrorAction } from "./error-screen";
 
@@ -14,5 +15,5 @@ export function GoBackButton() {
     }
   }
 
-  return <ErrorAction onClick={goBack}>GO BACK</ErrorAction>;
+  return <ErrorAction onClick={goBack}><LocalizedText message="GO BACK" /></ErrorAction>;
 }

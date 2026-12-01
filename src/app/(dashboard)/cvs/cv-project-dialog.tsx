@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,7 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
   onClose: () => void;
   onSaved: (announcement: string) => void;
 }) {
+  const t = useTranslation();
   const id = useId();
   const { action } = intent;
   const item = intent.action === "add" ? undefined : intent.item;
@@ -97,7 +99,7 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
 
   function errorText(field: Fields) {
     const text = error(field);
-    return text && <p id={`${id}-${field}-error`} role="alert" className="text-destructive">{text}</p>;
+    return text && <p id={`${id}-${field}-error`} role="alert" className="text-destructive">{t(text)}</p>;
   }
 
   function inputProps(field: Fields, description?: string) {
@@ -130,7 +132,7 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
       const result = await changeCvProject(cvId, change);
       if (result === "saved") {
         setOpen(false);
-        onSaved(`${project.name} ${action === "add" ? "added" : action === "update" ? "updated" : "removed"}`);
+        onSaved(t(action === "add" ? "{name} added" : action === "update" ? "{name} updated" : "{name} removed", { name: project.name }));
       } else if (Object.hasOwn(fieldErrors, result)) {
         setRemoteErrors(fieldErrors[result as keyof typeof fieldErrors]);
       } else {
@@ -149,19 +151,19 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
       onOpenChangeComplete={(nextOpen) => { if (!nextOpen) onClose(); }}>
       <DialogContent finalFocus={returnFocus} showCloseButton={false}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:max-w-xl">
-        <DialogTitle className="text-lg">{titles[action]}</DialogTitle>
+        <DialogTitle className="text-lg">{t(titles[action])}</DialogTitle>
         {action === "remove" && (
-          <DialogDescription className="wrap-anywhere">Are you sure you want to remove project {item?.project.name}?</DialogDescription>
+          <DialogDescription className="wrap-anywhere">{t("Are you sure you want to remove project {name}?", { name: item?.project.name ?? "" })}</DialogDescription>
         )}
         <form onSubmit={submit} noValidate aria-busy={pending} className="grid gap-4"
           onChange={() => setRemoteErrors({})}>
           {intent.action === "add" && intent.projects.length === 0 && (
-            <p role="status" className="text-muted-foreground">No projects available to add.</p>
+            <p role="status" className="text-muted-foreground"><LocalizedText message="No projects available to add." /></p>
           )}
           {action !== "remove" && (
             <>
               <div className="grid gap-1.5">
-                <label htmlFor={`${id}-project`}>Name</label>
+                <label htmlFor={`${id}-project`}><LocalizedText message="Name" /></label>
                 <NativeSelect {...inputProps("project")} required disabled={pending || action === "update"}
                   value={project?.id ?? ""} className="w-full [&>select]:h-10"
                   onChange={(event) => {
@@ -173,7 +175,7 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
                   }}>
                   {intent.action === "add" ? (
                     <>
-                      <NativeSelectOption value="">Select project</NativeSelectOption>
+                      <NativeSelectOption value=""><LocalizedText message="Select project" /></NativeSelectOption>
                       {intent.projects.map((option) => <NativeSelectOption key={option.id} value={option.id}>{option.name}</NativeSelectOption>)}
                     </>
                   ) : <NativeSelectOption value={item?.project.id}>{item?.project.name}</NativeSelectOption>}
@@ -181,20 +183,20 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
                 {errorText("project")}
               </div>
               <div className="grid gap-1.5">
-                <label htmlFor={`${id}-domain`}>Domain</label>
+                <label htmlFor={`${id}-domain`}><LocalizedText message="Domain" /></label>
                 <Input id={`${id}-domain`} disabled value={project?.domain ?? ""} />
               </div>
               <div className="grid gap-2">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="grid gap-1.5">
-                    <label htmlFor={`${id}-start`}>Start Date</label>
+                    <label htmlFor={`${id}-start`}><LocalizedText message="Start Date" /></label>
                     <Input {...inputProps("start", project && durationId)} required type="date" value={start}
                       min={project?.start_date} max={project?.end_date ?? undefined} disabled={pending}
                       onChange={(event) => { setStart(event.target.value); touch("start"); }} />
                     {errorText("start")}
                   </div>
                   <div className="grid gap-1.5">
-                    <label htmlFor={`${id}-end`}>End Date</label>
+                    <label htmlFor={`${id}-end`}><LocalizedText message="End Date" /></label>
                     <Input {...inputProps("end", project && durationId)} type="date" value={end}
                       min={start || project?.start_date} max={project?.end_date ?? undefined} disabled={pending}
                       onChange={(event) => { setEnd(event.target.value); touch("end"); }} />
@@ -202,21 +204,21 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
                   </div>
                 </div>
                 {project && <p id={durationId} className="text-xs text-muted-foreground">
-                  Project duration {projectDate(project.start_date)} – {project.end_date ? projectDate(project.end_date) : "Till now"}
+                  <LocalizedText message="Project duration" /> {projectDate(project.start_date)} – {project.end_date ? projectDate(project.end_date) : t("Till now")}
                 </p>}
               </div>
               <div className="grid gap-1.5">
-                <label htmlFor={`${id}-description`}>Description</label>
+                <label htmlFor={`${id}-description`}><LocalizedText message="Description" /></label>
                 <Textarea id={`${id}-description`} disabled value={project?.description ?? ""} />
               </div>
               <div className="grid gap-1.5">
-                <label htmlFor={`${id}-environment`}>Environment</label>
+                <label htmlFor={`${id}-environment`}><LocalizedText message="Environment" /></label>
                 <Input id={`${id}-environment`} disabled value={project?.environment.join(", ") ?? ""} />
               </div>
               <fieldset aria-labelledby={rolesLabel} aria-invalid={Boolean(error("roles"))}
                 aria-describedby={error("roles") ? `${id}-roles-error` : undefined} disabled={pending}
                 onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) touch("roles"); }}>
-                <legend id={rolesLabel} className="mb-1.5">Roles (required)</legend>
+                <legend id={rolesLabel} className="mb-1.5"><LocalizedText message="Roles (required)" /></legend>
                 {roleChoices.length ? (
                   <div className="grid max-h-28 gap-x-4 gap-y-1 overflow-y-auto rounded-lg border px-3 py-2 sm:grid-cols-2">
                     {roleChoices.map((role) => (
@@ -231,22 +233,22 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
                       </label>
                     ))}
                   </div>
-                ) : <p className="text-muted-foreground">No roles available.</p>}
+                ) : <p className="text-muted-foreground"><LocalizedText message="No roles available." /></p>}
                 {errorText("roles")}
               </fieldset>
               <div className="grid gap-1.5">
-                <label htmlFor={`${id}-responsibilities`}>Responsibilities</label>
+                <label htmlFor={`${id}-responsibilities`}><LocalizedText message="Responsibilities" /></label>
                 <Textarea id={`${id}-responsibilities`} value={responsibilities} disabled={pending} aria-describedby={`${id}-responsibilities-hint`}
                   onChange={(event) => setResponsibilities(event.target.value)} />
-                <p id={`${id}-responsibilities-hint`} className="text-xs text-muted-foreground">Enter one responsibility per line.</p>
+                <p id={`${id}-responsibilities-hint`} className="text-xs text-muted-foreground"><LocalizedText message="Enter one responsibility per line." /></p>
               </div>
             </>
           )}
-          {message && <p role="alert" className="text-destructive">{message}</p>}
+          {message && <p role="alert" className="text-destructive">{t(message)}</p>}
           <DialogFooter className="-mx-5 -mb-5 flex-row justify-end">
-            <DialogClose render={<Button autoFocus={action === "remove"} variant="outline" disabled={pending} className="uppercase" />}>Cancel</DialogClose>
+            <DialogClose render={<Button autoFocus={action === "remove"} variant="outline" disabled={pending} className="uppercase" />}><LocalizedText message="Cancel" /></DialogClose>
             <Button type="submit" disabled={!valid || pending} className="bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
-              {pending ? saving[action] : actions[action]}
+              {t(pending ? saving[action] : actions[action])}
             </Button>
           </DialogFooter>
         </form>

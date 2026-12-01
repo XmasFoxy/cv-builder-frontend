@@ -2,6 +2,7 @@
 
 import { useState, type MouseEvent } from "react";
 
+import { LocalizedText } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
 
 export function CvExportButton({ href }: { href?: string }) {
@@ -43,9 +44,9 @@ export function CvExportButton({ href }: { href?: string }) {
     <div data-cv-export-controls className="ml-auto text-right">
       <Button variant="outline" disabled={!href || pending} aria-busy={pending} onClick={download}
         className="h-10 min-w-40 rounded-full border-[#b31f24] bg-transparent px-5 text-[#b31f24] uppercase hover:text-[#b31f24]">
-        {pending ? "Exporting…" : "Export PDF"}
+        <LocalizedText message={pending ? "Exporting…" : "Export PDF"} />
       </Button>
-      {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-destructive"><LocalizedText message={error} /></p>}
     </div>
   );
 }

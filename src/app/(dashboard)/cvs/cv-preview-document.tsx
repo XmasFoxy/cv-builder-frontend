@@ -1,3 +1,6 @@
+"use client";
+
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import type { ReactNode } from "react";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -5,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { CvPreviewDocumentData } from "./cv-preview-model";
 
 export function CvPreviewDocument({ cv, action }: { cv: CvPreviewDocumentData; action?: ReactNode }) {
+  const t = useTranslation();
   return (
     <article className="cv-preview" data-cv-preview-document>
       <style>{previewStyles}</style>
@@ -17,29 +21,29 @@ export function CvPreviewDocument({ cv, action }: { cv: CvPreviewDocumentData; a
       </header>
 
       <div className="cv-preview-columns">
-        <section aria-label="General information" className="cv-preview-stack">
-          <PreviewField label="Education">{cv.education}</PreviewField>
+        <section aria-label={t("General information")} className="cv-preview-stack">
+          <PreviewField label={t("Education")}>{cv.education}</PreviewField>
           {cv.languages.length > 0 && (
-            <PreviewField label="Language proficiency">
+            <PreviewField label={t("Language proficiency")}>
               <ul className="cv-preview-plain-list">
-                {cv.languages.map(({ name, proficiency }) => <li key={name}>{name} — {proficiency}</li>)}
+                {cv.languages.map(({ name, proficiency }) => <li key={name}>{name} — {t(proficiency)}</li>)}
               </ul>
             </PreviewField>
           )}
-          {cv.domains.length > 0 && <PreviewField label="Domains">{cv.domains.join(", ")}</PreviewField>}
+          {cv.domains.length > 0 && <PreviewField label={t("Domains")}>{cv.domains.join(", ")}</PreviewField>}
         </section>
 
-        <section aria-label="Summary and skills" className="cv-preview-stack">
+        <section aria-label={t("Summary and skills")} className="cv-preview-stack">
           <PreviewField label={cv.name}>{cv.description}</PreviewField>
           {cv.skillGroups.map(({ id, name, skills }) => (
-            <PreviewField key={id ?? ""} label={name}>{skills.map((skill) => skill.name).join(", ")}</PreviewField>
+            <PreviewField key={id ?? ""} label={id ? name : t(name)}>{skills.map((skill) => skill.name).join(", ")}</PreviewField>
           ))}
         </section>
       </div>
 
       {cv.projects.length > 0 && (
         <section className="cv-preview-section">
-          <h3>Projects</h3>
+          <h3><LocalizedText message="Projects" /></h3>
           {cv.projects.map((project) => (
             <section key={project.id} aria-label={project.name} className="cv-preview-columns">
               <div className="cv-preview-stack">
@@ -47,16 +51,16 @@ export function CvPreviewDocument({ cv, action }: { cv: CvPreviewDocumentData; a
                 <p>{project.description}</p>
               </div>
               <div className="cv-preview-stack">
-                {project.roles.length > 0 && <PreviewField label="Project roles">{project.roles.join(", ")}</PreviewField>}
-                <PreviewField label="Period">{project.period}</PreviewField>
+                {project.roles.length > 0 && <PreviewField label={t("Project roles")}>{project.roles.join(", ")}</PreviewField>}
+                <PreviewField label={t("Period")}>{project.period.replace(/Present$/, t("Present"))}</PreviewField>
                 {project.responsibilities.length > 0 && (
-                  <PreviewField label="Responsibilities">
+                  <PreviewField label={t("Responsibilities")}>
                     <ul className="cv-preview-responsibilities">
                       {project.responsibilities.map((value, index) => <li key={index}>{value}</li>)}
                     </ul>
                   </PreviewField>
                 )}
-                <PreviewField label="Environment">{project.environment.join(", ") || "—"}</PreviewField>
+                <PreviewField label={t("Environment")}>{project.environment.join(", ") || "—"}</PreviewField>
               </div>
             </section>
           ))}
@@ -65,21 +69,21 @@ export function CvPreviewDocument({ cv, action }: { cv: CvPreviewDocumentData; a
 
       {cv.skillGroups.length > 0 && (
         <section className="cv-preview-section">
-          <h3 id="cv-professional-skills">Professional skills</h3>
+          <h3 id="cv-professional-skills"><LocalizedText message="Professional skills" /></h3>
           <Table aria-labelledby="cv-professional-skills" className="cv-preview-skills">
             <TableHeader>
               <TableRow>
-                <TableHead scope="col">Skills category</TableHead>
-                <TableHead scope="col">Skill</TableHead>
-                <TableHead scope="col">Experience in years</TableHead>
-                <TableHead scope="col">Last used</TableHead>
+                <TableHead scope="col"><LocalizedText message="Skills category" /></TableHead>
+                <TableHead scope="col"><LocalizedText message="Skill" /></TableHead>
+                <TableHead scope="col"><LocalizedText message="Experience in years" /></TableHead>
+                <TableHead scope="col"><LocalizedText message="Last used" /></TableHead>
               </TableRow>
             </TableHeader>
             {cv.skillGroups.map(({ id, name, skills }) => (
               <TableBody key={id ?? ""}>
                 {skills.map((skill, index) => (
                   <TableRow key={skill.name}>
-                    {index === 0 && <TableHead scope="rowgroup" rowSpan={skills.length}>{name}</TableHead>}
+                    {index === 0 && <TableHead scope="rowgroup" rowSpan={skills.length}>{id ? name : t(name)}</TableHead>}
                     <TableCell>{skill.name}</TableCell>
                     <TableCell>{skill.years ?? ""}</TableCell>
                     <TableCell>{skill.lastUsed ?? ""}</TableCell>

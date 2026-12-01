@@ -5,9 +5,11 @@ import { useId, useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { sendVerificationEmail } from "@/app/verify-email/actions";
+import { useTranslation } from "@/components/providers/language-provider";
 import { useVerificationNotice } from "@/store/use-verification-notice";
 
 export function SendVerificationButton({ email }: { email: string }) {
+  const t = useTranslation();
   const router = useRouter();
   const errorId = useId();
   const sending = useRef(false);
@@ -47,9 +49,9 @@ export function SendVerificationButton({ email }: { email: string }) {
       <Button type="button" variant="outline" disabled={pending || navigating} onClick={send}
         aria-describedby={error ? errorId : undefined}
         className="h-12 min-w-40 rounded-full border-[#626262] bg-transparent text-[#626262] uppercase hover:bg-[#e3e3e6]">
-        {pending ? "Sending…" : "Verify email"}
+        {t(pending ? "Sending…" : "Verify email")}
       </Button>
-      {error && <p id={errorId} role="alert" className="max-w-48 text-right text-sm text-[#b31f24]">{error}</p>}
+      {error && <p id={errorId} role="alert" className="max-w-48 text-right text-sm text-[#b31f24]">{t(error)}</p>}
     </div>
   );
 }

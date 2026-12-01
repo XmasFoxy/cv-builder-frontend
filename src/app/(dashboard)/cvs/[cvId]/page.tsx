@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/providers/language-provider";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -28,7 +29,7 @@ async function DetailsContent({ params, searchParams }: PageProps<"/cvs/[cvId]">
     <CvDetailsFrame cvId={cvId} query={query} name={cv?.name}>
       {cv ? <EditableCvForm key={cv.id} cv={cv} /> : (
         <div className="mt-8 text-center">
-          <p role="alert">Failed to load CV details</p>
+          <p role="alert"><LocalizedText message="Failed to load CV details" /></p>
           <RetryButton />
         </div>
       )}

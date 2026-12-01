@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { LogOut, Settings, UserRound } from "lucide-react";
 
 import { signOut } from "@/app/login/logout";
+import { useTranslation } from "@/components/providers/language-provider";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { settingsPath } from "@/lib/sign-in-destination";
 
@@ -35,6 +36,7 @@ const navigation = [
 ];
 
 export function AppSidebar() {
+  const t = useTranslation();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const qualificationPage = pathname === "/skills" || pathname === "/languages";
@@ -48,7 +50,7 @@ export function AppSidebar() {
       <div className="flex h-[72px] items-center gap-3 px-5">
         <Image
           src="/icons/logo.svg"
-          alt="CV Builder logo"
+          alt={t("CV Builder logo")}
           width={24}
           height={24}
           className="shrink-0"
@@ -64,7 +66,7 @@ export function AppSidebar() {
       <button
         type="button"
         aria-label={
-          collapsed ? "Expand sidebar" : "Collapse sidebar"
+          t(collapsed ? "Expand sidebar" : "Collapse sidebar")
         }
         onClick={() => setCollapsed((value) => !value)}
         className="absolute right-2 top-[77px] flex h-7 w-7 items-center justify-center rounded-md text-xl text-(--dashboard-muted) hover:bg-(--dashboard-hover)"
@@ -73,7 +75,7 @@ export function AppSidebar() {
       </button>
 
       <nav
-        aria-label="Main navigation"
+        aria-label={t("Main navigation")}
         className="mt-10 flex flex-col gap-2 pr-3"
       >
         {navigation.map((item) => {
@@ -83,7 +85,7 @@ export function AppSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              title={collapsed ? item.label : undefined}
+              title={collapsed ? t(item.label) : undefined}
               aria-current={pathname === item.href ? "page" : active ? "location" : undefined}
               className={`flex h-12 items-center gap-4 rounded-r-full px-5 text-base transition-colors ${
                 active
@@ -100,7 +102,7 @@ export function AppSidebar() {
               />
 
               {!collapsed && (
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t(item.label)}</span>
               )}
             </Link>
           );
@@ -109,27 +111,27 @@ export function AppSidebar() {
 
       <div className="mt-auto shrink-0 px-4 pb-7">
         <DropdownMenu>
-          <DropdownMenuTrigger type="button" aria-label="My profile"
+          <DropdownMenuTrigger type="button" aria-label={t("My profile")}
             className="flex w-full cursor-pointer items-center gap-3 rounded-md text-left hover:bg-(--dashboard-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#cf3033] text-white">
               <UserRound aria-hidden="true" className="size-5" />
             </span>
-            {!collapsed && <span className="truncate text-base text-(--dashboard-profile)">My Profile</span>}
+            {!collapsed && <span className="truncate text-base text-(--dashboard-profile)">{t("My Profile")}</span>}
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-48 [font-family:var(--font-geist-sans),sans-serif]">
             <DropdownMenuItem nativeButton={false} render={<Link href="/profile" prefetch={false} />}
               className="min-h-10 gap-3 px-3 text-base">
-              <UserRound aria-hidden="true" className="size-4" /> Profile
+              <UserRound aria-hidden="true" className="size-4" /> {t("Profile")}
             </DropdownMenuItem>
             <DropdownMenuItem nativeButton={false}
               render={<Link href={settingsPath} prefetch={false} aria-current={pathname === settingsPath ? "page" : undefined} />}
               className="min-h-10 gap-3 px-3 text-base">
-              <Settings aria-hidden="true" className="size-4" /> Settings
+              <Settings aria-hidden="true" className="size-4" /> {t("Settings")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem render={<button type="submit" form="sidebar-logout" />} nativeButton
               className="min-h-10 w-full gap-3 px-3 text-base">
-              <LogOut aria-hidden="true" className="size-4" /> Logout
+              <LogOut aria-hidden="true" className="size-4" /> {t("Logout")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

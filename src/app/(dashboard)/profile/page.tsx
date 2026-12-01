@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/providers/language-provider";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { RetryButton } from "@/components/layout/retry-button";
@@ -15,12 +16,12 @@ async function CurrentProfile() {
   }
   if (viewer && isEmployeeId(viewer.id)) redirect(employeeProfileHref(viewer.id, readEmployeesQuery({})));
 
-  return <section><p role="alert">Failed to open your profile</p><RetryButton /></section>;
+  return <section><p role="alert"><LocalizedText message="Failed to open your profile" /></p><RetryButton /></section>;
 }
 
 export default function ProfilePage() {
   return (
-    <Suspense fallback={<p role="status">Loading profile…</p>}>
+    <Suspense fallback={<p role="status"><LocalizedText message="Loading profile…" /></p>}>
       <CurrentProfile />
     </Suspense>
   );

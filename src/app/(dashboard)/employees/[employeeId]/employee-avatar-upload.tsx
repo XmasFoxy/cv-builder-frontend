@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { Upload } from "lucide-react";
 import { useId, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ export function EmployeeAvatarUpload({ userId, src, initials }: {
   src: string | null;
   initials: string;
 }) {
+  const t = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const descriptionId = useId();
   const errorId = useId();
@@ -70,7 +72,7 @@ export function EmployeeAvatarUpload({ userId, src, initials }: {
           ref={input}
           type="file"
           accept={avatarFileAccept}
-          aria-label="Choose avatar image"
+          aria-label={t("Choose avatar image")}
           hidden
           disabled={uploading}
           onChange={selectAvatar}
@@ -85,11 +87,11 @@ export function EmployeeAvatarUpload({ userId, src, initials }: {
           onClick={() => input.current?.click()}
         >
           <Upload aria-hidden="true" className="size-4 @lg:size-6" />
-          <span className="min-w-0">Upload avatar image</span>
+          <span className="min-w-0"><LocalizedText message="Upload avatar image" /></span>
         </Button>
-        <p id={descriptionId} className="text-sm text-muted-foreground">PNG, JPG, JPEG or GIF, up to 5 MB</p>
-        <p role="status" className="text-sm empty:sr-only">{uploading ? "Uploading avatar…" : status}</p>
-        {error && <p id={errorId} role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
+        <p id={descriptionId} className="text-sm text-muted-foreground"><LocalizedText message="PNG, JPG, JPEG or GIF, up to 5 MB" /></p>
+        <p role="status" className="text-sm empty:sr-only">{t(uploading ? "Uploading avatar…" : status)}</p>
+        {error && <p id={errorId} role="alert" className="mt-1 text-sm text-destructive">{t(error)}</p>}
       </div>
     </div>
   );
