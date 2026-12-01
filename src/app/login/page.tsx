@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { AuthField } from "@/components/auth/auth-field";
 import { AuthActions, AuthLayout } from "@/components/auth/auth-layout";
+import { LocalizedText } from "@/components/providers/language-provider";
 import { afterSignIn } from "@/lib/sign-in-destination";
 
 import {
@@ -82,7 +83,7 @@ export default function LoginPage() {
 
       {serverError && (
         <p role="alert" className="text-center text-sm text-[#cf3033]">
-          {serverError}
+          <LocalizedText message={serverError} />
         </p>
       )}
 

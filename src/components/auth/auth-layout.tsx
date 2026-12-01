@@ -1,5 +1,9 @@
+"use client";
+
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
+
+import { useTranslation } from "@/components/providers/language-provider";
 
 const authLinks = [
   { href: "/login", label: "SIGN IN" },
@@ -23,13 +27,14 @@ export function AuthLayout({
   onSubmit,
   children,
 }: AuthLayoutProps) {
+  const t = useTranslation();
   return (
     <main className={`${currentPage
       ? "min-h-screen bg-[#f5f5f7] text-[#333333]"
       : "grid min-h-screen place-items-center bg-[#f5f5f7] py-10 text-[#333333] dark:bg-background dark:text-foreground"} ${className}`}
     >
       {currentPage && <nav
-        aria-label="Authentication navigation"
+        aria-label={t("Authentication navigation")}
         className="flex justify-center pt-6 text-sm font-medium"
       >
         {authLinks.map(({ href, label }) => (
@@ -39,7 +44,7 @@ export function AuthLayout({
             aria-current={href === currentPage ? "page" : undefined}
             className="w-32 cursor-pointer border-b-2 border-transparent pb-4 text-center transition-colors hover:text-[#cf3033] aria-[current=page]:border-[#cf3033] aria-[current=page]:text-[#cf3033]"
           >
-            {label}
+            {t(label)}
           </Link>
         ))}
       </nav>}
@@ -48,8 +53,8 @@ export function AuthLayout({
         ? "mx-auto mt-24 w-full max-w-[420px] px-6 pb-8 sm:mt-32"
         : "mx-auto w-full max-w-[520px] px-6"}
       >
-        <h1 className="text-center text-3xl font-normal">{title}</h1>
-        <p className={`mt-4 text-center text-sm text-[#666666]${currentPage ? "" : " dark:text-muted-foreground"}`}>{description}</p>
+        <h1 className="text-center text-3xl font-normal">{t(title)}</h1>
+        <p className={`mt-4 text-center text-sm text-[#666666]${currentPage ? "" : " dark:text-muted-foreground"}`}>{t(description)}</p>
 
         {onSubmit ? (
           <form onSubmit={onSubmit} noValidate className="mt-10 flex flex-col gap-6">
@@ -74,6 +79,7 @@ export function AuthActions({
   linkHref,
   linkLabel,
 }: AuthActionsProps) {
+  const t = useTranslation();
   return (
     <div className="mt-4 flex flex-col items-center gap-5">
       <button
@@ -81,14 +87,14 @@ export function AuthActions({
         disabled={disabled}
         className="h-11 min-w-[140px] cursor-pointer rounded-full bg-[#cf3033] px-8 text-sm font-medium text-white transition-colors hover:bg-[#b9292c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cf3033] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {submitLabel}
+        {t(submitLabel)}
       </button>
 
       <Link
         href={linkHref}
         className="cursor-pointer text-sm transition-colors hover:text-[#cf3033]"
       >
-        {linkLabel}
+        {t(linkLabel)}
       </Link>
     </div>
   );

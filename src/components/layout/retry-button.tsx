@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
+import { LocalizedText } from "@/components/providers/language-provider";
 import { Button } from "@/components/ui/button";
 
 export function RetryButton() {
@@ -16,7 +17,7 @@ export function RetryButton() {
       disabled={pending}
       onClick={() => startTransition(() => router.refresh())}
     >
-      {pending ? "Retrying…" : "Retry"}
+      <LocalizedText message={pending ? "Retrying…" : "Retry"} />
     </Button>
   );
 }

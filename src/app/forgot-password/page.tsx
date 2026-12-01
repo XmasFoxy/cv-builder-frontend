@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText } from "@/components/providers/language-provider";
 import { useState } from "react";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { useMutation } from "@apollo/client/react";
@@ -60,12 +61,12 @@ export default function ForgotPasswordPage() {
 
       {status === "complete" && (
         <p role="status" className="text-center text-sm">
-          If an account exists for this email, you’ll receive password reset instructions.
+          <LocalizedText message="If an account exists for this email, you’ll receive password reset instructions." />
         </p>
       )}
       {status === "error" && (
         <p role="alert" className="text-center text-sm text-[#cf3033]">
-          Something went wrong. Please try again later.
+          <LocalizedText message="Something went wrong. Please try again later." />
         </p>
       )}
 

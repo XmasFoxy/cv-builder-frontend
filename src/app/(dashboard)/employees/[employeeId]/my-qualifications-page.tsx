@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { RetryButton } from "@/components/layout/retry-button";
+import { LocalizedText } from "@/components/providers/language-provider";
 
 import { EmployeeDetailsLoading } from "./employee-details-loading";
 import { getMyLanguages, getMySkills } from "./employee-profile-data";
@@ -11,7 +12,7 @@ type Tab = "skills" | "languages";
 export function MyQualificationsPage({ tab }: { tab: Tab }) {
   return (
     <section className="@container font-[family-name:var(--font-geist-sans)]">
-      <h1 className="text-base font-normal text-[#626262]">{tab === "skills" ? "Skills" : "Languages"}</h1>
+      <h1 className="text-base font-normal text-[#626262]"><LocalizedText message={tab === "skills" ? "Skills" : "Languages"} /></h1>
       <Suspense fallback={<EmployeeDetailsLoading tab={tab} />}>
         <MyQualifications tab={tab} />
       </Suspense>
@@ -34,8 +35,8 @@ async function MyQualifications({ tab }: { tab: Tab }) {
 
   return (
     <div className="mx-auto max-w-[852px] pt-8">
-      {tab === "languages" && <h2 className="mb-4">Current Languages</h2>}
-      <p role="alert">Failed to load {tab}</p>
+      {tab === "languages" && <h2 className="mb-4"><LocalizedText message="Current Languages" /></h2>}
+      <p role="alert"><LocalizedText message={`Failed to load ${tab}`} /></p>
       <RetryButton />
     </div>
   );

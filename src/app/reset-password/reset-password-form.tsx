@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText } from "@/components/providers/language-provider";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -27,7 +28,7 @@ function ResetMessage({
           href={href}
           className="inline-flex h-11 cursor-pointer items-center rounded-full bg-[#cf3033] px-8 text-sm font-medium text-white transition-colors hover:bg-[#b9292c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cf3033]"
         >
-          {action}
+          <LocalizedText message={action} />
         </Link>
       </div>
     </AuthLayout>
@@ -108,7 +109,7 @@ export function ResetPasswordForm() {
       />
       {status === "error" && (
         <p role="alert" className="text-center text-sm text-[#cf3033]">
-          Something went wrong. Please try again later.
+          <LocalizedText message="Something went wrong. Please try again later." />
         </p>
       )}
       <AuthActions

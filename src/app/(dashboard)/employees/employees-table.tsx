@@ -1,7 +1,10 @@
+"use client";
+
 import { ArrowDown, ArrowDownUp, ArrowUp, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { useTranslation } from "@/components/providers/language-provider";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -28,13 +31,14 @@ export function EmployeesTable({
   sort?: EmployeesSort;
   children?: ReactNode;
 }) {
+  const t = useTranslation();
   return (
     <Table
-      aria-label="Employees"
+      aria-label={t("Employees")}
       className="min-w-[640px]"
       containerProps={{
         role: "region",
-        "aria-label": "Employees table",
+        "aria-label": t("Employees table"),
         tabIndex: 0,
         className: "mt-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#626262]",
       }}
@@ -55,17 +59,17 @@ export function EmployeesTable({
               >
                 {sortField && search !== undefined ? (
                   <Link
-                    aria-label={`${label}, sort ${nextOrder === "ASC" ? "ascending" : "descending"}`}
+                    aria-label={t(nextOrder === "ASC" ? "{label}, sort ascending" : "{label}, sort descending", { label: t(label) })}
                     className="inline-flex items-center gap-1 rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#626262]"
                     href={employeesHref({ search, sort: { sort_by: sortField, sort_order: nextOrder } })}
                     prefetch={false}
                     scroll={false}
                   >
-                    {label}
+                    {t(label)}
                     <Icon aria-hidden="true" className={activeOrder ? "size-4" : "size-4 text-[#777]"} />
                   </Link>
                 ) : (
-                  <span className={label === "Avatar" || label === "Profile" ? "sr-only" : undefined}>{label}</span>
+                  <span className={label === "Avatar" || label === "Profile" ? "sr-only" : undefined}>{t(label)}</span>
                 )}
               </TableHead>
             );
@@ -84,6 +88,7 @@ export function EmployeesRows({
   items?: Employee[];
   query?: EmployeesQuery;
 }) {
+  const t = useTranslation();
   return (
     <TableBody>
       {items?.map(({ id, email, profile, department, position }) => {
@@ -102,7 +107,7 @@ export function EmployeesRows({
             <TableCell className="px-4 py-3 whitespace-normal wrap-anywhere">{position?.name}</TableCell>
             <TableCell className="w-16 px-3 text-center">
               <Link
-                aria-label={`View profile for ${name}`}
+                aria-label={t("View profile for {name}", { name })}
                 href={employeeProfileHref(id, query)}
                 prefetch={false}
                 className={buttonVariants({
@@ -121,14 +126,14 @@ export function EmployeesRows({
         <TableRow>
           <TableCell colSpan={columns.length} className="px-4 py-6 text-[#626262]">
             {items ? (
-              "No users found"
+              t("No users found")
             ) : (
               <p role="status" className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
                   className="size-4 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin"
                 />
-                Loading employees…
+                {t("Loading employees…")}
               </p>
             )}
           </TableCell>

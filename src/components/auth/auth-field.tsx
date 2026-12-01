@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 
+import { useTranslation } from "@/components/providers/language-provider";
+
 type AuthFieldProps = {
   id: string;
   label: string;
@@ -25,6 +27,7 @@ export function AuthField({
   visibleLabel = false,
   placeholder = label,
 }: AuthFieldProps) {
+  const t = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === "password";
   const errorId = `${id}-error`;
@@ -32,7 +35,7 @@ export function AuthField({
   return (
     <div>
       <label htmlFor={id} className={visibleLabel ? "mb-1 block px-3 text-xs text-[#666666]" : "sr-only"}>
-        {label}
+        {t(label)}
       </label>
 
       <div className="relative">
@@ -40,7 +43,7 @@ export function AuthField({
           {...registration}
           id={id}
           type={isPassword && showPassword ? "text" : type}
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
@@ -51,7 +54,7 @@ export function AuthField({
         {isPassword && (
           <button
             type="button"
-            aria-label={`${showPassword ? "Hide" : "Show"} ${label.toLowerCase()}`}
+            aria-label={t(`${showPassword ? "Hide" : "Show"} ${label.toLowerCase()}`)}
             aria-pressed={showPassword}
             aria-controls={id}
             onClick={() => setShowPassword((visible) => !visible)}
@@ -66,7 +69,7 @@ export function AuthField({
 
       {error && (
         <p id={errorId} role="alert" className="mt-2 text-xs text-[#cf3033]">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

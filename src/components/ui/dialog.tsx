@@ -1,5 +1,6 @@
 "use client"
 
+import { LocalizedText } from "@/components/providers/language-provider";
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
@@ -74,7 +75,7 @@ function DialogContent({
           >
             <XIcon
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only"><LocalizedText message="Close" /></span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -112,7 +113,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
+          <LocalizedText message="Close" />
         </DialogPrimitive.Close>
       )}
     </div>

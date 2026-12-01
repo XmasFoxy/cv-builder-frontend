@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Input } from "@/components/ui/input";
+import { useTranslation } from "@/components/providers/language-provider";
 
 import { employeesHref, readEmployeesSort, type EmployeesSort } from "./employees-url";
 
 export function EmployeesSearch({ search, sort }: { search: string; sort?: EmployeesSort }) {
+  const t = useTranslation();
   const router = useRouter();
   const [draft, setDraft] = useState(search);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -69,10 +71,10 @@ export function EmployeesSearch({ search, sort }: { search: string; sort?: Emplo
         className="pointer-events-none absolute inset-y-0 left-3 my-auto size-5 text-[#626262]"
       />
       <Input
-        aria-label="Search employees"
+        aria-label={t("Search employees")}
         type="search"
         name="search"
-        placeholder="Search"
+        placeholder={t("Search")}
         value={draft}
         onChange={(event) => updateDraft(event.target.value)}
         className="h-11 w-full rounded-full border border-[#aaa] bg-transparent pr-4 pl-10 text-sm placeholder:text-[#626262] focus-visible:border-[#aaa] focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#626262]"

@@ -2,6 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 
+import { LanguageProvider } from "@/components/providers/language-provider";
+
 import { AppSidebar } from "./app-sidebar";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/settings" }));
@@ -24,4 +26,17 @@ it("opens the profile menu by keyboard and exposes the dashboard destinations", 
   await user.keyboard("[Escape]");
   await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   expect(trigger).toHaveFocus();
+});
+
+it("localizes sidebar links and the keyboard-accessible profile menu", async () => {
+  render(<LanguageProvider locale="uk"><AppSidebar /></LanguageProvider>);
+  const user = userEvent.setup();
+
+  const navigation = screen.getByRole("navigation", { name: "Основна навігація" });
+  expect(navigation).toHaveTextContent("Співробітники");
+  screen.getByRole("button", { name: "Мій профіль" }).focus();
+  await user.keyboard("[Enter]");
+
+  expect(await screen.findByRole("menuitem", { name: "Налаштування" })).toHaveAttribute("href", "/settings");
+  expect(screen.getByRole("menuitem", { name: "Вийти" })).toHaveAttribute("form", "sidebar-logout");
 });

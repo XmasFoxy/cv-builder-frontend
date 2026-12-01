@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/providers/language-provider";
 import { redirect } from "next/navigation";
 import { cache, Suspense } from "react";
 
@@ -47,30 +48,30 @@ async function EmployeesPagination({ query }: { query: EmployeesQuery }) {
 
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-[#626262]">
-      <p>Showing {offset + 1}–{offset + items.length} of {total} employees</p>
+      <p><LocalizedText message="Showing {from}–{to} of {total} employees" values={{ from: offset + 1, to: offset + items.length, total }} /></p>
       <Pagination aria-label="Employees pagination" className="mx-0 w-auto">
         <PaginationContent className="gap-2">
           <PaginationItem>
             {currentPage > 1 ? (
               <PaginationLink className={pageLinkClassName} href={employeesHref({ ...query, page: currentPage - 1 })} prefetch={false}>
-                Previous
+                <LocalizedText message="Previous" />
               </PaginationLink>
             ) : (
-              <span className="px-2 py-1 opacity-60">Previous</span>
+              <span className="px-2 py-1 opacity-60"><LocalizedText message="Previous" /></span>
             )}
           </PaginationItem>
           <PaginationItem>
             <span aria-current="page" className="rounded bg-[#e3e3e3] px-2 py-1 font-semibold text-[#2e2e2e]">
-              Page {currentPage} of {totalPages}
+              <LocalizedText message="Page {page} of {total}" values={{ page: currentPage, total: totalPages }} />
             </span>
           </PaginationItem>
           <PaginationItem>
             {currentPage < totalPages ? (
               <PaginationLink className={pageLinkClassName} href={employeesHref({ ...query, page: currentPage + 1 })} prefetch={false}>
-                Next
+                <LocalizedText message="Next" />
               </PaginationLink>
             ) : (
-              <span className="px-2 py-1 opacity-60">Next</span>
+              <span className="px-2 py-1 opacity-60"><LocalizedText message="Next" /></span>
             )}
           </PaginationItem>
         </PaginationContent>

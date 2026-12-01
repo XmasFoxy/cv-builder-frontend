@@ -1,3 +1,6 @@
+"use client";
+
+import { LocalizedText, useLocale, useTranslation } from "@/components/providers/language-provider";
 import { RetryButton } from "@/components/layout/retry-button";
 import { EmployeeAvatar } from "../employee-avatar";
 import { EmployeeAvatarUpload } from "./employee-avatar-upload";
@@ -5,14 +8,14 @@ import type { EmployeeProfile, ProfileOptions } from "./employee-profile-data";
 import { EmployeeProfileForm } from "./employee-profile-form";
 import { SendVerificationButton } from "./send-verification-button";
 
-const membershipDateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
-
 export function EmployeeProfileDetails({ employee, name, options, isEmployeeOwner }: {
   employee: EmployeeProfile;
   name: string;
   options?: ProfileOptions | null;
   isEmployeeOwner: boolean;
 }) {
+  const locale = useLocale();
+  const t = useTranslation();
   const { profile, email, department, position, created_at } = employee;
   const canVerifyEmail = isEmployeeOwner && employee.is_verified === false;
   const firstName = profile.first_name?.trim();
@@ -26,6 +29,8 @@ export function EmployeeProfileDetails({ employee, name, options, isEmployeeOwne
   // GraphQL can serialize Date to a string containing the Unix timestamp in milliseconds.
   const memberSince = new Date(/^\d+$/.test(created_at) ? Number(created_at) : created_at);
   const hasMembershipDate = Number.isFinite(memberSince.getTime());
+  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
+  const [memberSincePrefix, memberSinceSuffix] = t("A member since {date}").split("{date}");
   const fields = [
     { label: "First Name", value: firstName },
     { label: "Last Name", value: lastName },
@@ -49,17 +54,17 @@ export function EmployeeProfileDetails({ employee, name, options, isEmployeeOwne
         <p className="mt-1 text-[#626262] wrap-anywhere">{email}</p>
         <p className="mt-1">
           {hasMembershipDate ? (
-            <>A member since <time dateTime={memberSince.toISOString()}>{membershipDateFormat.format(memberSince)}</time></>
-          ) : "Member since date unavailable"}
+            <>{memberSincePrefix}<time dateTime={memberSince.toISOString()}>{dateFormat.format(memberSince)}</time>{memberSinceSuffix}</>
+          ) : t("Member since date unavailable")}
         </p>
       </div>
       {options ? <EmployeeProfileForm employee={employee} options={options} canVerifyEmail={canVerifyEmail} /> : (
         <dl className="mt-12 grid gap-x-8 gap-y-5 @md:grid-cols-2">
           {fields.map(({ label, value }) => (
             <div key={label} className="min-w-0">
-              <dt className="px-4 text-xs text-[#626262]">{label}</dt>
+              <dt className="px-4 text-xs text-[#626262]">{t(label)}</dt>
               <dd className="flex min-h-12 items-center border border-[#aaa] px-3 py-2 wrap-anywhere">
-                {value || <span className="text-[#626262]">—<span className="sr-only">Not provided</span></span>}
+                {value || <span className="text-[#626262]">—<span className="sr-only"><LocalizedText message="Not provided" /></span></span>}
               </dd>
             </div>
           ))}
@@ -72,7 +77,7 @@ export function EmployeeProfileDetails({ employee, name, options, isEmployeeOwne
       )}
       {options === null && (
         <div className="mt-4">
-          <p role="alert">Failed to load departments and positions</p>
+          <p role="alert"><LocalizedText message="Failed to load departments and positions" /></p>
           <RetryButton />
         </div>
       )}

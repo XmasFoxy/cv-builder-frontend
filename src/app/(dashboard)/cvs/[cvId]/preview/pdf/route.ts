@@ -1,6 +1,7 @@
 import { gql } from "@apollo/client";
 
 import { createApolloClient } from "@/lib/apollo-client";
+import { getRequestLocale } from "@/lib/i18n/request-locale";
 import { authenticatedRequest, isRejected, withMutationSession } from "@/lib/session";
 
 import { loadCvPreviewForExport } from "../../../cv-preview-data";
@@ -27,7 +28,8 @@ export async function POST(request: Request, { params }: RouteContext<"/cvs/[cvI
 
     document ??= await request.text();
     if (!document) return new Response(null, { status: 400, headers: noStore });
-    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body class="cv-preview-print">${document}</body></html>`;
+    const locale = await getRequestLocale();
+    const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"></head><body class="cv-preview-print">${document}</body></html>`;
     let encoded: string | undefined;
     try {
       const { data } = await createApolloClient().mutate<{ exportPdf: string }>({

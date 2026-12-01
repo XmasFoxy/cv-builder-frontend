@@ -1,3 +1,6 @@
+"use client";
+
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
@@ -14,7 +17,7 @@ export function CvsTable({
   message = (
     <p role="status" className="flex items-center gap-3">
       <span className="size-4 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin" aria-hidden="true" />
-      Loading CVs…
+      <LocalizedText message="Loading CVs…" />
     </p>
   ),
 }: {
@@ -22,35 +25,36 @@ export function CvsTable({
   items?: CvSummary[];
   message?: ReactNode;
 }) {
+  const t = useTranslation();
   const descending = query?.sortOrder === "DESC";
   const SortIcon = descending ? ArrowDown : ArrowUp;
 
   return (
-    <Table aria-label="CVs" className="mt-3 table-fixed">
+    <Table aria-label={t("CVs")} className="mt-3 table-fixed">
       <TableHeader>
         <TableRow className="border-[var(--cvs-divider)]">
           <TableHead scope="col" aria-sort={descending ? "descending" : "ascending"} className="w-[35%] px-4 py-4">
             {query ? (
               <Link
-                aria-label={`Name, sort ${descending ? "ascending" : "descending"}`}
+                aria-label={t(descending ? "{label}, sort ascending" : "{label}, sort descending", { label: t("Name") })}
                 href={cvsHref({ ...query, page: 1, sortOrder: descending ? "ASC" : "DESC" })}
                 prefetch={false}
                 scroll={false}
                 className="inline-flex items-center gap-1 rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
               >
-                Name
+                <LocalizedText message="Name" />
                 <SortIcon aria-hidden="true" className="size-4" />
               </Link>
             ) : (
               <span className="inline-flex items-center gap-1">
-                Name
+                <LocalizedText message="Name" />
                 <SortIcon aria-hidden="true" className="size-4" />
               </span>
             )}
           </TableHead>
-          <TableHead scope="col" className="w-[29%] px-4 py-4">Education</TableHead>
-          <TableHead scope="col" className="px-4 py-4">Employee</TableHead>
-          <TableHead scope="col" className="w-12 @sm:w-16"><span className="sr-only">Actions</span></TableHead>
+          <TableHead scope="col" className="w-[29%] px-4 py-4"><LocalizedText message="Education" /></TableHead>
+          <TableHead scope="col" className="px-4 py-4"><LocalizedText message="Employee" /></TableHead>
+          <TableHead scope="col" className="w-12 @sm:w-16"><span className="sr-only"><LocalizedText message="Actions" /></span></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

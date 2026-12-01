@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/providers/language-provider";
 import { redirect } from "next/navigation";
 
 import { RetryButton } from "@/components/layout/retry-button";
@@ -13,7 +14,7 @@ export async function CvsContent({ query }: { query: CvsQuery }) {
     return (
       <CvsTable query={query} message={
         <>
-          <p role="alert">Failed to load CVs</p>
+          <p role="alert"><LocalizedText message="Failed to load CVs" /></p>
           <RetryButton />
         </>
       } />
@@ -26,7 +27,7 @@ export async function CvsContent({ query }: { query: CvsQuery }) {
   return (
     <>
       <CvsTable query={query} items={result.items} message={
-        <p role="status">{query.search ? "No CVs found" : "You have no CVs yet"}</p>
+        <p role="status"><LocalizedText message={query.search ? "No CVs found" : "You have no CVs yet"} /></p>
       } />
       {result.total_pages > 1 && <CvsPagination query={query} result={result} />}
     </>
@@ -39,27 +40,27 @@ function CvsPagination({ query, result }: { query: CvsQuery; result: CvsResult }
 
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-      <p>Showing {offset + 1}–{offset + items.length} of {total} CVs</p>
+      <p><LocalizedText message="Showing {from}–{to} of {total} CVs" values={{ from: offset + 1, to: offset + items.length, total }} /></p>
       <Pagination aria-label="CVs pagination" className="mx-0 w-auto">
         <PaginationContent className="gap-2">
           <PaginationItem>
             {page > 1 ? (
               <PaginationLink href={cvsHref({ ...query, page: page - 1 })} prefetch={false} scroll={false}>
-                Previous
+                <LocalizedText message="Previous" />
               </PaginationLink>
-            ) : <span className="px-2">Previous</span>}
+            ) : <span className="px-2"><LocalizedText message="Previous" /></span>}
           </PaginationItem>
           <PaginationItem>
             <span aria-current="page" className="rounded bg-muted px-2 py-1 font-semibold text-foreground">
-              Page {page} of {totalPages}
+              <LocalizedText message="Page {page} of {total}" values={{ page, total: totalPages }} />
             </span>
           </PaginationItem>
           <PaginationItem>
             {page < totalPages ? (
               <PaginationLink href={cvsHref({ ...query, page: page + 1 })} prefetch={false} scroll={false}>
-                Next
+                <LocalizedText message="Next" />
               </PaginationLink>
-            ) : <span className="px-2">Next</span>}
+            ) : <span className="px-2"><LocalizedText message="Next" /></span>}
           </PaginationItem>
         </PaginationContent>
       </Pagination>

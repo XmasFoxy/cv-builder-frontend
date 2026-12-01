@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ export function CvSkillDialog({ cvId, intent, trigger, onSaved }: {
   trigger: ReactElement;
   onSaved: () => void;
 }) {
+  const t = useTranslation();
   const id = useId();
   const submitting = useRef(false);
   const [open, setOpen] = useState(false);
@@ -93,47 +95,47 @@ export function CvSkillDialog({ cvId, intent, trigger, onSaved }: {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger render={trigger} />
       <DialogContent showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
-        <DialogTitle>{titles[action]}</DialogTitle>
+        <DialogTitle>{t(titles[action])}</DialogTitle>
         {intent.action === "remove" && (
           <DialogDescription>
-            Are you sure you want to remove {intent.names.length} {intent.names.length === 1 ? "skill" : "skills"}?
+            {t(intent.names.length === 1 ? "Are you sure you want to remove {count} skill?" : "Are you sure you want to remove {count} skills?", { count: intent.names.length })}
           </DialogDescription>
         )}
         <form onSubmit={submit} noValidate aria-busy={pending} className="grid gap-4">
           {intent.action === "add" && intent.options.length === 0 &&
-            <p role="status" className="text-muted-foreground">No more skills available from your profile.</p>}
+            <p role="status" className="text-muted-foreground"><LocalizedText message="No more skills available from your profile." /></p>}
           {intent.action !== "remove" && (
             <div className="grid gap-1.5">
-              <label htmlFor={`${id}-skill`} className="font-medium">Skill</label>
+              <label htmlFor={`${id}-skill`} className="font-medium"><LocalizedText message="Skill" /></label>
               <NativeSelect id={`${id}-skill`} required value={name} disabled={pending || intent.action === "update"}
                 onChange={(event) => setName(event.target.value)} onBlur={() => setTouched(true)}
                 aria-invalid={invalidSkill} aria-describedby={invalidSkill ? `${id}-skill-error` : undefined}
                 className="w-full [&>select]:h-11">
                 {intent.action === "add" ? (
                   <>
-                    <NativeSelectOption value="">Select skill</NativeSelectOption>
+                    <NativeSelectOption value=""><LocalizedText message="Select skill" /></NativeSelectOption>
                     {intent.options.map((option) => <NativeSelectOption key={option.name} value={option.name}>{option.name}</NativeSelectOption>)}
                   </>
                 ) : <NativeSelectOption value={intent.skill.name}>{intent.skill.name}</NativeSelectOption>}
               </NativeSelect>
-              {invalidSkill && <p id={`${id}-skill-error`} className="text-sm text-destructive">Skill is required</p>}
+              {invalidSkill && <p id={`${id}-skill-error`} className="text-sm text-destructive"><LocalizedText message="Skill is required" /></p>}
             </div>
           )}
           {intent.action === "update" && (
             <div className="grid gap-1.5">
-              <label htmlFor={`${id}-mastery`} className="font-medium">Skill Mastery</label>
+              <label htmlFor={`${id}-mastery`} className="font-medium"><LocalizedText message="Skill Mastery" /></label>
               <NativeSelect id={`${id}-mastery`} required value={mastery} disabled={pending}
                 onChange={(event) => setMastery(event.target.value as Mastery)} className="w-full [&>select]:h-11">
                 {Object.entries(skillMasteryLabels).map(([value, label]) =>
-                  <NativeSelectOption key={value} value={value}>{label}</NativeSelectOption>)}
+                  <NativeSelectOption key={value} value={value}>{t(label)}</NativeSelectOption>)}
               </NativeSelect>
             </div>
           )}
-          {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
+          {message && <p role="alert" className="text-sm text-destructive">{t(message)}</p>}
           <DialogFooter className="flex-row justify-end">
-            <DialogClose render={<Button variant="outline" disabled={pending} className="uppercase" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" disabled={pending} className="uppercase" />}><LocalizedText message="Cancel" /></DialogClose>
             <Button type="submit" disabled={!change || pending} className="bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
-              {pending ? pendingActions[action] : actions[action]}
+              {t(pending ? pendingActions[action] : actions[action])}
             </Button>
           </DialogFooter>
         </form>

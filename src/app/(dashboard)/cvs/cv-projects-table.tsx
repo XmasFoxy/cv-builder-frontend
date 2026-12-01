@@ -1,3 +1,6 @@
+"use client";
+
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
@@ -13,6 +16,8 @@ export function CvProjectsTable({ query, items, renderActions, onSort, message }
   onSort?: (field: ProjectSort) => void;
   message?: ReactNode;
 }) {
+  const t = useTranslation();
+
   function sortHeader(field: ProjectSort, width: string) {
     const current = query?.sort === field;
     const descending = query?.direction === "desc";
@@ -23,9 +28,9 @@ export function CvProjectsTable({ query, items, renderActions, onSort, message }
         className={`${width} px-2 py-3 whitespace-normal @4xl:px-4`}>
         {onSort ? (
           <Button variant="ghost" onClick={() => onSort(field)}
-            aria-label={`${label}, sort ${current && !descending ? "descending" : "ascending"}`}
+            aria-label={t(current && !descending ? "{label}, sort descending" : "{label}, sort ascending", { label: t(label) })}
             className="h-auto min-h-8 gap-1 px-0 py-1 text-left font-medium whitespace-normal hover:bg-transparent hover:underline">
-            {label}
+            {t(label)}
             {current && <Icon aria-hidden="true" className="size-4" />}
           </Button>
         ) : label}
@@ -34,15 +39,15 @@ export function CvProjectsTable({ query, items, renderActions, onSort, message }
   }
 
   return (
-    <Table aria-label="CV projects" className="min-w-[29rem] table-fixed">
+    <Table aria-label={t("CV projects")} className="min-w-[29rem] table-fixed">
       <TableHeader>
         <TableRow className="border-[var(--cvs-divider)]">
           {sortHeader("name", "w-[23%] @4xl:w-[24%]")}
-          <TableHead scope="col" className="w-[17%] px-2 py-3 @4xl:w-[18%] @4xl:px-4">Domain</TableHead>
-          <TableHead scope="col" className="px-2 py-3 whitespace-normal break-words @4xl:px-4">Responsibilities</TableHead>
+          <TableHead scope="col" className="w-[17%] px-2 py-3 @4xl:w-[18%] @4xl:px-4"><LocalizedText message="Domain" /></TableHead>
+          <TableHead scope="col" className="px-2 py-3 whitespace-normal break-words @4xl:px-4"><LocalizedText message="Responsibilities" /></TableHead>
           {sortHeader("start_date", "w-[5.5rem] @4xl:w-[14%]")}
           {sortHeader("end_date", "w-[5.5rem] @4xl:w-[14%]")}
-          <TableHead scope="col" className="w-9 @4xl:w-14"><span className="sr-only">Actions</span></TableHead>
+          <TableHead scope="col" className="w-9 @4xl:w-14"><span className="sr-only"><LocalizedText message="Actions" /></span></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -55,18 +60,18 @@ export function CvProjectsTable({ query, items, renderActions, onSort, message }
                 <TableCell className="px-2 py-4 align-top wrap-anywhere @4xl:px-4">{project.domain}</TableCell>
                 <TableCell className="px-2 py-4 align-top @4xl:px-4">
                   {responsibilities.length ? (
-                    <ul role="list" aria-label="Responsibilities" className="flex flex-wrap gap-1.5">
+                    <ul role="list" aria-label={t("Responsibilities")} className="flex flex-wrap gap-1.5">
                       {responsibilities.map((text, index) => (
                         <li key={index} className="max-w-full rounded-xl bg-muted px-2 py-0.5 text-xs wrap-anywhere whitespace-pre-wrap">{text}</li>
                       ))}
                     </ul>
-                  ) : <span aria-label="No responsibilities" className="text-muted-foreground">—</span>}
+                  ) : <span aria-label={t("No responsibilities")} className="text-muted-foreground">—</span>}
                 </TableCell>
                 <TableCell className="px-2 py-4 align-top whitespace-nowrap @4xl:px-4">
                   <time dateTime={start_date}>{projectDate(start_date)}</time>
                 </TableCell>
                 <TableCell className="px-2 py-4 align-top whitespace-nowrap @4xl:px-4">
-                  {end_date ? <time dateTime={end_date}>{projectDate(end_date)}</time> : "Till now"}
+                  {end_date ? <time dateTime={end_date}>{projectDate(end_date)}</time> : t("Till now")}
                 </TableCell>
                 <TableCell className="px-0 py-2 text-center align-top">{renderActions?.(item)}</TableCell>
               </TableRow>

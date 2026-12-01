@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from "react";
 
+import { LocalizedText } from "@/components/providers/language-provider";
+
 export function ErrorScreen({
   heading,
   description,
@@ -30,7 +32,7 @@ export function ErrorScreen({
         </div>
 
         <h1 id={headingId} className="mt-6 text-[32px] leading-10 font-normal">
-          {heading}
+          <LocalizedText message={heading} />
         </h1>
         <p className="mt-6 text-base leading-6">{description}</p>
         {children}

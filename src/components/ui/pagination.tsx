@@ -1,13 +1,17 @@
+"use client";
+
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "cn";
 
+import { useTranslation } from "@/components/providers/language-provider";
 import { buttonVariants } from "@/components/ui/button";
 
-export function Pagination({ className, ...props }: ComponentProps<"nav">) {
+export function Pagination({ className, "aria-label": label = "Pagination", ...props }: ComponentProps<"nav">) {
+  const t = useTranslation();
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t(label)}
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}

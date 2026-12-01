@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/providers/language-provider";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -38,7 +39,7 @@ async function CreateCvContent({ searchParams }: Pick<PageProps<"/cvs/new">, "se
     <CvDetailsFrame query={query} creating>
       {viewer ? <CreateCvForm query={query} /> : (
         <div className="mt-8 text-center">
-          <p role="alert">Failed to load the CV form</p>
+          <p role="alert"><LocalizedText message="Failed to load the CV form" /></p>
           <RetryButton />
         </div>
       )}

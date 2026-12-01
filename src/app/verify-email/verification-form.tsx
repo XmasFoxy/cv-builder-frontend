@@ -1,5 +1,6 @@
 "use client";
 
+import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,6 +21,7 @@ const errorMessages = {
 };
 
 export function VerificationForm() {
+  const t = useTranslation();
   const router = useRouter();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const submitting = useRef(false);
@@ -86,11 +88,11 @@ export function VerificationForm() {
     >
       {emailSent && (
         <p id="verification-sent" role="status" className="rounded-md border border-green-700 bg-green-50 px-4 py-3 text-center text-sm text-green-900 dark:border-green-600 dark:bg-green-950 dark:text-green-100">
-          Verification email has been sent
+          <LocalizedText message="Verification email has been sent" />
         </p>
       )}
       <fieldset aria-describedby={emailSent ? "verification-sent" : undefined} className="flex justify-center gap-2 sm:gap-4">
-        <legend className="sr-only">Verification code</legend>
+        <legend className="sr-only"><LocalizedText message="Verification code" /></legend>
         {digits.map((digit, index) => (
           <Input
             key={index}
@@ -99,7 +101,7 @@ export function VerificationForm() {
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
             maxLength={codeLength}
-            aria-label={`Digit ${index + 1} of ${codeLength}`}
+            aria-label={t("Digit {digit} of {total}", { digit: index + 1, total: codeLength })}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "verification-error" : undefined}
             value={digit}
@@ -127,19 +129,19 @@ export function VerificationForm() {
       </fieldset>
       {error && (
         <p id="verification-error" role="alert" className="text-center text-sm text-[#b51f24] dark:text-[#ff9b9c]">
-          {error}
+          {t(error)}
         </p>
       )}
       {needsSignIn && (
-        <Link className="self-center text-sm underline" href="/login?next=%2Fverify-email">SIGN IN</Link>
+        <Link className="self-center text-sm underline" href="/login?next=%2Fverify-email"><LocalizedText message="SIGN IN" /></Link>
       )}
       <div className="mt-4 flex flex-col items-center gap-5">
         <Button type="submit" disabled={pending}
           className="h-12 min-w-40 rounded-full bg-[#c42529] text-white shadow-sm hover:bg-[#a91e22] focus-visible:ring-[#b51f24]/45">
-          {pending ? "CONFIRMING…" : "CONFIRM"}
+          {t(pending ? "CONFIRMING…" : "CONFIRM")}
         </Button>
         <Link href="/employees" className="rounded text-sm font-medium text-[#626262] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-muted-foreground">
-          LATER
+          <LocalizedText message="LATER" />
         </Link>
       </div>
     </AuthLayout>

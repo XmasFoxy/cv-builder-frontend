@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/providers/language-provider";
 import { ErrorScreen } from "./error-screen";
 
 export function UnsupportedDeviceScreen() {
@@ -6,8 +7,8 @@ export function UnsupportedDeviceScreen() {
       heading="Oops"
       description={
         <>
-          This app isn’t supported on mobile devices.
-          <span className="block">Please open it on a desktop or tablet to continue.</span>
+          <LocalizedText message="This app isn’t supported on mobile devices." />
+          <span className="block"><LocalizedText message="Please open it on a desktop or tablet to continue." /></span>
         </>
       }
     />

@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/components/providers/language-provider";
 import { RetryButton } from "@/components/layout/retry-button";
 
 import { CvDetailsFrame } from "./cv-details-frame";
@@ -13,9 +14,9 @@ export async function CvPreviewContent({ cvId, query }: { cvId: string; query: C
       {cv?.status === "ready" ? <CvPreviewDocument cv={cv} action={<CvExportButton href={cvPdfHref(cvId, query)} />} /> : (
         <div>
           <CvExportButton />
-          {cv ? <p role="status">CV preview is not available.</p> : (
+          {cv ? <p role="status"><LocalizedText message="CV preview is not available." /></p> : (
             <>
-              <p role="alert">Failed to load CV preview.</p>
+              <p role="alert"><LocalizedText message="Failed to load CV preview." /></p>
               <RetryButton />
             </>
           )}
@@ -29,7 +30,7 @@ export function CvPreviewLoading() {
   return (
     <div role="status">
       <CvExportButton />
-      <p>Loading CV preview…</p>
+      <p><LocalizedText message="Loading CV preview…" /></p>
       <div aria-hidden="true" className="mt-6 space-y-4 motion-safe:animate-pulse">
         <div className="h-8 w-1/3 bg-muted" />
         <div className="h-32 bg-muted" />
