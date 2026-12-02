@@ -1,6 +1,26 @@
 import type { MessageTranslations } from "../locales";
 
 export const cvMessages = {
+  "Edit": {
+    fr: "Modifier",
+    de: "Bearbeiten",
+    it: "Modifica",
+    pl: "Edytuj",
+    pt: "Editar",
+    ru: "Редактировать",
+    es: "Editar",
+    uk: "Редагувати",
+  },
+  "Update CV": {
+    fr: "Modifier le CV",
+    de: "Lebenslauf bearbeiten",
+    it: "Modifica curriculum",
+    pl: "Edytuj CV",
+    pt: "Editar currículo",
+    ru: "Редактировать резюме",
+    es: "Editar currículo",
+    uk: "Редагувати резюме",
+  },
   "CV sections": {
     fr: "Sections du CV",
     de: "Lebenslaufabschnitte",

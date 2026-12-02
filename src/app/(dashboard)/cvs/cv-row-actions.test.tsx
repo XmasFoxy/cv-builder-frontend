@@ -28,10 +28,78 @@ it("opens the row menu by keyboard, links to Details and closes on Escape", asyn
   await user.keyboard("{Enter}");
   const menu = within(await screen.findByRole("menu"));
   expect(menu.getByRole("menuitem", { name: "View" })).toHaveAttribute("href", href);
-  expect(menu.queryByRole("menuitem", { name: "Edit" })).not.toBeInTheDocument();
+  expect(menu.getByRole("menuitem", { name: "Edit" })).toBeVisible();
   expect(menu.getByRole("menuitem", { name: "Delete" })).toBeVisible();
   await user.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+  expect(trigger).toHaveFocus();
+});
+
+it("opens and closes the prefilled edit dialog by keyboard and discards unsaved changes", async () => {
+  const user = userEvent.setup();
+  render(<CvRowActions cv={cv} href={href} />);
+  const trigger = screen.getByRole("button", { name: "Actions for Software Engineer" });
+
+  trigger.focus();
+  await user.keyboard("{Enter}");
+  await screen.findByRole("menu");
+  await user.keyboard("{ArrowDown}{Enter}");
+
+  let dialog = within(await screen.findByRole("dialog", { name: "Update CV" }));
+  const name = dialog.getByRole("textbox", { name: "Name" });
+  await waitFor(() => expect(name).toHaveFocus());
+  expect(name).toHaveValue(cv.name);
+  expect(dialog.getByRole("textbox", { name: "Education" })).toHaveValue(cv.education);
+  expect(dialog.getByRole("textbox", { name: "Description" })).toHaveValue(cv.description);
+  expect(dialog.getByRole("button", { name: "Save" })).toBeDisabled();
+  await user.clear(name);
+  expect(await dialog.findByText("Name is required")).toBeVisible();
+  await user.keyboard("{Escape}");
+
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  expect(trigger).toHaveFocus();
+  expect(updateEmployeeCv).not.toHaveBeenCalled();
+
+  await user.keyboard("{Enter}");
+  await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+  dialog = within(await screen.findByRole("dialog", { name: "Update CV" }));
+  expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue(cv.name);
+  await user.click(dialog.getByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  expect(trigger).toHaveFocus();
+});
+
+it("keeps the edit dialog and its values on a failed update, then closes after a successful retry", async () => {
+  const request = Promise.withResolvers<Awaited<ReturnType<typeof updateEmployeeCv>>>();
+  vi.mocked(updateEmployeeCv).mockReturnValueOnce(request.promise).mockResolvedValueOnce("updated");
+  const user = userEvent.setup();
+  render(<CvRowActions cv={cv} href={href} />);
+  const trigger = screen.getByRole("button", { name: "Actions for Software Engineer" });
+  await user.click(trigger);
+  await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+
+  const dialog = within(await screen.findByRole("dialog", { name: "Update CV" }));
+  const description = dialog.getByRole("textbox", { name: "Description" });
+  const save = dialog.getByRole("button", { name: "Save" });
+  fireEvent.change(description, { target: { value: "Updated description" } });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  await user.keyboard("{Escape}");
+
+  expect(screen.getByRole("dialog", { name: "Update CV" })).toBeVisible();
+  expect(dialog.getByRole("button", { name: "Saving…" })).toBeDisabled();
+  expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  expect(updateEmployeeCv).toHaveBeenCalledExactlyOnceWith(cv.id, {
+    name: cv.name, education: cv.education, description: "Updated description",
+  });
+
+  request.resolve("unavailable");
+  expect(await dialog.findByRole("alert")).toHaveTextContent("Failed to update CV");
+  expect(description).toHaveValue("Updated description");
+  await user.click(await dialog.findByRole("button", { name: "Save" }));
+
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  expect(updateEmployeeCv).toHaveBeenCalledTimes(2);
   expect(trigger).toHaveFocus();
 });
 

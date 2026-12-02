@@ -9,16 +9,19 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
+import { EditableCvForm } from "./cv-form";
 import type { CvSummary } from "./cvs-data";
 import type { CvDetailsDestination } from "./cvs-url";
 import { deleteEmployeeCv } from "./manage-cv-actions";
 
 export function CvRowActions({ cv, href }: { cv: CvSummary; href: CvDetailsDestination }) {
   const t = useTranslation();
+  const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
   const pending = useRef(false);
+  const editPending = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
 
   async function deleteCv() {
@@ -48,9 +51,22 @@ export function CvRowActions({ cv, href }: { cv: CvSummary; href: CvDetailsDesti
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem nativeButton={false} render={<Link href={href} prefetch={false} />}><LocalizedText message="View" /></DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setEditOpen(true)}><LocalizedText message="Edit" /></DropdownMenuItem>
           <DropdownMenuItem className="text-destructive" onClick={() => { setMessage(""); setDeleteOpen(true); }}><LocalizedText message="Delete" /></DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <Dialog open={editOpen} onOpenChange={(open) => { if (!editPending.current) setEditOpen(open); }}>
+        <DialogContent finalFocus={trigger} showCloseButton={false}
+          className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 [font-family:var(--font-geist-sans),sans-serif] sm:max-w-xl">
+          <DialogTitle className="text-lg"><LocalizedText message="Update CV" /></DialogTitle>
+          {editOpen && (
+            <EditableCvForm cv={cv}
+              onSaved={() => setEditOpen(false)}
+              onCancel={() => setEditOpen(false)}
+              onPendingChange={(submitting) => { editPending.current = submitting; }} />
+          )}
+        </DialogContent>
+      </Dialog>
       <Dialog open={deleteOpen} onOpenChange={(open) => { if (!pending.current) setDeleteOpen(open); }}>
         <DialogContent finalFocus={trigger} showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
           <DialogTitle><LocalizedText message="Delete CV" /></DialogTitle>
