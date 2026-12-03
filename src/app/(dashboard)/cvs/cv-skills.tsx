@@ -59,7 +59,7 @@ export function CvSkills({ cvId, skills, ownerSkills, categories }: {
                     </span>
                   </>
                 );
-                const className = "h-auto min-h-12 w-full items-start justify-start gap-4 px-4 py-2 text-left text-base font-normal whitespace-normal text-muted-foreground aria-pressed:bg-[#f6dadd] aria-pressed:text-[#831b20]";
+                const className = "h-auto min-h-12 w-full items-start justify-start gap-4 px-4 py-2 text-left text-base font-normal whitespace-normal text-muted-foreground aria-pressed:bg-(--dashboard-accent-soft) aria-pressed:text-(--dashboard-accent-soft-text)";
                 return (
                   <li key={skill.name} className="min-w-0">
                     {selecting ? (
@@ -86,7 +86,7 @@ export function CvSkills({ cvId, skills, ownerSkills, categories }: {
             <Button variant="ghost" className="h-11 px-4 uppercase" onClick={exitSelection}><LocalizedText message="Cancel" /></Button>
             <CvSkillDialog cvId={cvId} intent={{ action: "remove", names: selectedNames }}
               trigger={<Button variant="ghost" disabled={selectedNames.length === 0}
-                className="h-11 gap-3 px-4 text-[#b31f24] uppercase">
+                className="h-11 gap-3 px-4 text-(--dashboard-accent) uppercase">
                 <Trash2 aria-hidden="true" /> {t("Remove ({count})", { count: selectedNames.length })}
               </Button>}
               onSaved={() => {
@@ -101,7 +101,7 @@ export function CvSkills({ cvId, skills, ownerSkills, categories }: {
                 <Plus aria-hidden="true" /> <LocalizedText message="Add skill" />
               </Button>}
               onSaved={() => setAnnouncement(t("Skill added"))} />
-            <Button variant="ghost" disabled={skills.length === 0} className="h-11 gap-3 px-4 text-[#b31f24] uppercase"
+            <Button variant="ghost" disabled={skills.length === 0} className="h-11 gap-3 px-4 text-(--dashboard-accent) uppercase"
               onClick={() => { setSelecting(true); setAnnouncement(t("Select skills to remove")); }}>
               <Trash2 aria-hidden="true" /> <LocalizedText message="Remove skills" />
             </Button>

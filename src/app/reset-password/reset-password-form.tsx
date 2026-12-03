@@ -26,7 +26,7 @@ function ResetMessage({
       <div className="mt-10 text-center">
         <Link
           href={href}
-          className="inline-flex h-11 cursor-pointer items-center rounded-full bg-[#cf3033] px-8 text-sm font-medium text-white transition-colors hover:bg-[#b9292c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cf3033]"
+          className="inline-flex h-11 cursor-pointer items-center rounded-full bg-[#cf3033] px-8 text-sm font-medium text-white transition-colors hover:bg-[#b9292c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cf3033] dark:focus-visible:outline-destructive"
         >
           <LocalizedText message={action} />
         </Link>
@@ -108,7 +108,7 @@ export function ResetPasswordForm() {
         disabled={isSubmitting}
       />
       {status === "error" && (
-        <p role="alert" className="text-center text-sm text-[#cf3033]">
+        <p role="alert" className="text-center text-sm text-[#cf3033] dark:text-destructive">
           <LocalizedText message="Something went wrong. Please try again later." />
         </p>
       )}

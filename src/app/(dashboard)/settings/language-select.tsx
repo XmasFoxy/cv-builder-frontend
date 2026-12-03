@@ -15,7 +15,7 @@ export function LanguageSelect() {
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className="mx-auto mt-8 w-full max-w-[852px]">
+    <div className="mx-auto mt-5 w-full max-w-[852px]">
       <label htmlFor="interface-language" className="block px-3 text-xs text-(--dashboard-muted)">
         {t("Language")}
       </label>

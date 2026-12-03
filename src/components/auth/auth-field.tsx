@@ -34,7 +34,7 @@ export function AuthField({
 
   return (
     <div>
-      <label htmlFor={id} className={visibleLabel ? "mb-1 block px-3 text-xs text-[#666666]" : "sr-only"}>
+      <label htmlFor={id} className={visibleLabel ? "mb-1 block px-3 text-xs text-[#666666] dark:text-muted-foreground" : "sr-only"}>
         {t(label)}
       </label>
 
@@ -48,7 +48,7 @@ export function AuthField({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           disabled={disabled}
-          className={`h-11 w-full rounded-sm border border-[#cccccc] bg-transparent px-4 text-sm outline-none transition-colors placeholder:text-[#888888] focus:border-[#cf3033] disabled:opacity-60${isPassword ? " pr-12" : ""}`}
+          className={`h-11 w-full rounded-sm border border-[#cccccc] bg-transparent px-4 text-sm outline-none transition-colors placeholder:text-[#888888] focus:border-[#cf3033] disabled:opacity-60 dark:border-muted-foreground dark:placeholder:text-muted-foreground dark:focus:border-destructive${isPassword ? " pr-12" : ""}`}
         />
 
         {isPassword && (
@@ -58,7 +58,7 @@ export function AuthField({
             aria-pressed={showPassword}
             aria-controls={id}
             onClick={() => setShowPassword((visible) => !visible)}
-            className="absolute inset-y-0 right-4 flex cursor-pointer items-center text-[#888888] transition-colors hover:text-[#cf3033]"
+            className="absolute inset-y-0 right-4 flex cursor-pointer items-center text-[#888888] transition-colors hover:text-[#cf3033] dark:text-muted-foreground dark:hover:text-destructive"
           >
             {showPassword
               ? <EyeOff size={20} aria-hidden="true" />
@@ -68,7 +68,7 @@ export function AuthField({
       </div>
 
       {error && (
-        <p id={errorId} role="alert" className="mt-2 text-xs text-[#cf3033]">
+        <p id={errorId} role="alert" className="mt-2 text-xs text-[#cf3033] dark:text-destructive">
           {t(error)}
         </p>
       )}

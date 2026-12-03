@@ -48,10 +48,10 @@ export function SendVerificationButton({ email }: { email: string }) {
     <div className="flex min-w-0 flex-col items-end gap-2">
       <Button type="button" variant="outline" disabled={pending || navigating} onClick={send}
         aria-describedby={error ? errorId : undefined}
-        className="h-12 min-w-40 rounded-full border-[#626262] bg-transparent text-[#626262] uppercase hover:bg-[#e3e3e6]">
+        className="h-12 min-w-40 rounded-full border-(--dashboard-muted) bg-transparent text-(--dashboard-muted) uppercase hover:bg-(--dashboard-active)">
         {t(pending ? "Sending…" : "Verify email")}
       </Button>
-      {error && <p id={errorId} role="alert" className="max-w-48 text-right text-sm text-[#b31f24]">{t(error)}</p>}
+      {error && <p id={errorId} role="alert" className="max-w-48 text-right text-sm text-(--dashboard-accent)">{t(error)}</p>}
     </div>
   );
 }

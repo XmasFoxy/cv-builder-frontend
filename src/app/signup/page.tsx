@@ -84,7 +84,7 @@ export default function SignupPage() {
       />
 
       {serverError && (
-        <p role="alert" className="text-center text-sm text-[#cf3033]">
+        <p role="alert" className="text-center text-sm text-[#cf3033] dark:text-destructive">
           <LocalizedText message={serverError} />
         </p>
       )}

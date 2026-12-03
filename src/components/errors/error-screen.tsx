@@ -16,7 +16,7 @@ export function ErrorScreen({
   return (
     <main
       aria-labelledby={headingId}
-      className="grid min-h-screen place-items-center bg-[#f5f5f7] px-6 py-10 text-[#2e2e2e]"
+      className="grid min-h-screen place-items-center bg-[#f5f5f7] px-6 py-10 text-[#2e2e2e] dark:bg-background dark:text-foreground"
       style={{ fontFamily: "var(--font-geist-sans, Arial), sans-serif" }}
     >
       <div className="w-full max-w-[480px] text-center">
@@ -46,7 +46,7 @@ export function ErrorAction({ children, onClick }: { children: ReactNode; onClic
     <button
       type="button"
       onClick={onClick}
-      className="mt-6 h-12 w-[220px] max-w-full cursor-pointer rounded-full bg-[#c82929] px-6 text-sm font-medium text-white shadow-md transition-colors hover:bg-[#b92525] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c82929] active:bg-[#a61f1f]"
+      className="mt-6 h-12 w-[220px] max-w-full cursor-pointer rounded-full bg-[#c82929] px-6 text-sm font-medium text-white shadow-md transition-colors hover:bg-[#b92525] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c82929] active:bg-[#a61f1f] dark:focus-visible:outline-destructive"
     >
       {children}
     </button>

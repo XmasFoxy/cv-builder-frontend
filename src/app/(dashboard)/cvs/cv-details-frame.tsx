@@ -30,7 +30,7 @@ export function CvDetailsFrame({ cvId, query, name, creating, tab = "Details", c
         <ol className="flex flex-wrap items-center gap-2">
           <li><Link href={cvsHref(query)} prefetch={false} className="rounded hover:underline focus-visible:outline-2"><LocalizedText message="CVs" /></Link></li>
           {name && (
-            <li className="inline-flex min-w-0 items-center gap-2 text-[#b31f24]">
+            <li className="inline-flex min-w-0 items-center gap-2 text-(--dashboard-accent)">
               <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               <span className="wrap-anywhere">{name}</span>
             </li>
@@ -49,7 +49,7 @@ export function CvDetailsFrame({ cvId, query, name, creating, tab = "Details", c
               {Object.entries(tabs).map(([label, href]) => (
                 <li key={label} className="min-w-0">
                   <Link href={href(cvId, query)} prefetch={false} aria-current={label === tab ? "page" : undefined}
-                    className={`${tabClass} hover:text-[#b31f24] focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:border-[#c42529] aria-[current=page]:text-[#b31f24]`}>
+                    className={`${tabClass} hover:text-(--dashboard-accent) focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:border-(--dashboard-accent-border) aria-[current=page]:text-(--dashboard-accent)`}>
                     {t(label)}
                   </Link>
                 </li>
@@ -58,7 +58,7 @@ export function CvDetailsFrame({ cvId, query, name, creating, tab = "Details", c
           </nav>
         </>
       ) : (
-        <h1 className="mt-4 flex min-h-12 w-36 items-center justify-center border-b-2 border-[#c42529] text-sm font-semibold text-[#b31f24] uppercase">
+        <h1 className="mt-4 flex min-h-12 w-36 items-center justify-center border-b-2 border-(--dashboard-accent-border) text-sm font-semibold text-(--dashboard-accent) uppercase">
           <LocalizedText message="Details" />
         </h1>
       )}

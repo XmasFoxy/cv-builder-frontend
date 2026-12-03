@@ -111,11 +111,16 @@ function PreviewField({ label, children }: { label: string; children: ReactNode 
 const previewStyles = `
   .cv-preview {
     --cv-accent: #b31f24;
+    --dashboard-accent: var(--cv-accent);
+    --dashboard-hover: #eaeaec;
+    background-color: #fff;
+    color-scheme: light;
     container-type: inline-size;
     color: #292929;
     font-size: 1rem;
     line-height: 1.5;
     overflow-wrap: anywhere;
+    padding: clamp(1rem, 3vw, 2rem);
   }
   .cv-preview :is(h2, h3, h4, p, ul) { margin: 0; }
   .cv-preview h2, .cv-preview h3 { font-size: 2.125em; line-height: 1.2; font-weight: 400; }
@@ -144,7 +149,7 @@ const previewStyles = `
   .cv-preview-project-name, .cv-preview-skills th[scope="rowgroup"] { color: var(--cv-accent); }
   .cv-preview-skills { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .875em; }
   .cv-preview-skills :is(td, th) { padding: .625em .875em; text-align: left; vertical-align: top; white-space: normal; }
-  .cv-preview-skills th[scope="col"] { border-bottom: 1px solid var(--cv-accent); text-transform: uppercase; }
+  .cv-preview-skills th[scope="col"] { border-bottom: 1px solid var(--cv-accent); color: inherit; text-transform: uppercase; }
   .cv-preview-skills th[scope="col"]:first-child { width: 28%; }
   .cv-preview-skills th[scope="col"]:nth-child(3) { width: 16%; }
   .cv-preview-skills th[scope="col"]:nth-child(4) { width: 15%; }
@@ -158,7 +163,7 @@ const previewStyles = `
   }
   @media print {
     body.cv-preview-print { margin: 0; font-family: Arial, sans-serif; }
-    .cv-preview { container-type: normal; font-size: 10.5pt; print-color-adjust: exact; }
+    .cv-preview { container-type: normal; font-size: 10.5pt; padding: 0; print-color-adjust: exact; }
     .cv-preview-header { margin-bottom: 12pt; }
     .cv-preview-section { margin-top: 23pt; }
     .cv-preview-section > h3 { margin-bottom: 9pt; }

@@ -69,7 +69,7 @@ export function AppSidebar() {
           t(collapsed ? "Expand sidebar" : "Collapse sidebar")
         }
         onClick={() => setCollapsed((value) => !value)}
-        className="absolute right-2 top-[77px] flex h-7 w-7 items-center justify-center rounded-md text-xl text-(--dashboard-muted) hover:bg-(--dashboard-hover)"
+        className="absolute right-2 top-[77px] flex h-7 w-7 items-center justify-center rounded-md text-xl text-(--dashboard-muted) hover:bg-(--dashboard-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)"
       >
         {collapsed ? "›" : "‹"}
       </button>
@@ -87,7 +87,7 @@ export function AppSidebar() {
               href={item.href}
               title={collapsed ? t(item.label) : undefined}
               aria-current={pathname === item.href ? "page" : active ? "location" : undefined}
-              className={`flex h-12 items-center gap-4 rounded-r-full px-5 text-base transition-colors ${
+              className={`flex h-12 items-center gap-4 rounded-r-full px-5 text-base transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--dashboard-muted) ${
                 active
                   ? "bg-(--dashboard-active) font-medium"
                   : "text-(--dashboard-muted) hover:bg-(--dashboard-hover)"
@@ -98,7 +98,7 @@ export function AppSidebar() {
                 alt=""
                 width={24}
                 height={24}
-                className="shrink-0"
+                className="shrink-0 dark:brightness-0 dark:invert dark:opacity-80"
               />
 
               {!collapsed && (

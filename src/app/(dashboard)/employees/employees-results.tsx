@@ -9,7 +9,7 @@ import { EmployeesRows, EmployeesTable } from "./employees-table";
 import { employeesHref, type EmployeesQuery } from "./employees-url";
 
 const pageLinkClassName =
-  "h-auto rounded px-2 py-1 text-sm font-normal hover:bg-[#e3e3e3] focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#626262]";
+  "h-auto rounded px-2 py-1 text-sm font-normal hover:bg-(--dashboard-active) focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)";
 
 const readResults = cache(async (query: EmployeesQuery) => {
   const result = await getEmployees(query);
@@ -47,7 +47,7 @@ async function EmployeesPagination({ query }: { query: EmployeesQuery }) {
   const offset = (currentPage - 1) * limit;
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-[#626262]">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-(--dashboard-muted)">
       <p><LocalizedText message="Showing {from}–{to} of {total} employees" values={{ from: offset + 1, to: offset + items.length, total }} /></p>
       <Pagination aria-label="Employees pagination" className="mx-0 w-auto">
         <PaginationContent className="gap-2">
@@ -61,7 +61,7 @@ async function EmployeesPagination({ query }: { query: EmployeesQuery }) {
             )}
           </PaginationItem>
           <PaginationItem>
-            <span aria-current="page" className="rounded bg-[#e3e3e3] px-2 py-1 font-semibold text-[#2e2e2e]">
+            <span aria-current="page" className="rounded bg-(--dashboard-active) px-2 py-1 font-semibold text-(--dashboard-text)">
               <LocalizedText message="Page {page} of {total}" values={{ page: currentPage, total: totalPages }} />
             </span>
           </PaginationItem>

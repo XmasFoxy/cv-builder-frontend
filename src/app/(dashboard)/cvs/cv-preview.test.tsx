@@ -171,7 +171,10 @@ it("exports the visible document, retries a failed download and uses the returne
     method: "POST",
     body: expect.stringContaining("Ada Example"),
   });
-  expect(fetchPdf.mock.calls[0][1].body).not.toContain("data-cv-export-controls");
+  const exportedDocument = fetchPdf.mock.calls[0][1].body;
+  expect(exportedDocument).not.toContain("data-cv-export-controls");
+  expect(exportedDocument).toContain("background-color: #fff;");
+  expect(exportedDocument).toContain("color-scheme: light;");
   await act(async () => response.resolve(new Response(null, { status: 502 })));
   expect(await screen.findByRole("alert")).toHaveTextContent("Failed to export PDF. Try again.");
 

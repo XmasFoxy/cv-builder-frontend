@@ -29,9 +29,9 @@ export function AuthLayout({
 }: AuthLayoutProps) {
   const t = useTranslation();
   return (
-    <main className={`${currentPage
-      ? "min-h-screen bg-[#f5f5f7] text-[#333333]"
-      : "grid min-h-screen place-items-center bg-[#f5f5f7] py-10 text-[#333333] dark:bg-background dark:text-foreground"} ${className}`}
+    <main className={`min-h-screen bg-[#f5f5f7] text-[#333333] dark:bg-background dark:text-foreground ${currentPage
+      ? ""
+      : "grid place-items-center py-10"} ${className}`}
     >
       {currentPage && <nav
         aria-label={t("Authentication navigation")}
@@ -42,7 +42,7 @@ export function AuthLayout({
             key={href}
             href={href}
             aria-current={href === currentPage ? "page" : undefined}
-            className="w-32 cursor-pointer border-b-2 border-transparent pb-4 text-center transition-colors hover:text-[#cf3033] aria-[current=page]:border-[#cf3033] aria-[current=page]:text-[#cf3033]"
+            className="w-32 cursor-pointer border-b-2 border-transparent pb-4 text-center transition-colors hover:text-[#cf3033] aria-[current=page]:border-[#cf3033] aria-[current=page]:text-[#cf3033] dark:hover:text-destructive dark:aria-[current=page]:border-destructive dark:aria-[current=page]:text-destructive"
           >
             {t(label)}
           </Link>
@@ -54,7 +54,7 @@ export function AuthLayout({
         : "mx-auto w-full max-w-[520px] px-6"}
       >
         <h1 className="text-center text-3xl font-normal">{t(title)}</h1>
-        <p className={`mt-4 text-center text-sm text-[#666666]${currentPage ? "" : " dark:text-muted-foreground"}`}>{t(description)}</p>
+        <p className="mt-4 text-center text-sm text-[#666666] dark:text-muted-foreground">{t(description)}</p>
 
         {onSubmit ? (
           <form onSubmit={onSubmit} noValidate className="mt-10 flex flex-col gap-6">
@@ -85,14 +85,14 @@ export function AuthActions({
       <button
         type="submit"
         disabled={disabled}
-        className="h-11 min-w-[140px] cursor-pointer rounded-full bg-[#cf3033] px-8 text-sm font-medium text-white transition-colors hover:bg-[#b9292c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cf3033] disabled:cursor-not-allowed disabled:opacity-60"
+        className="h-11 min-w-[140px] cursor-pointer rounded-full bg-[#cf3033] px-8 text-sm font-medium text-white transition-colors hover:bg-[#b9292c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cf3033] disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:outline-destructive"
       >
         {t(submitLabel)}
       </button>
 
       <Link
         href={linkHref}
-        className="cursor-pointer text-sm transition-colors hover:text-[#cf3033]"
+        className="cursor-pointer text-sm transition-colors hover:text-[#cf3033] dark:hover:text-destructive"
       >
         {t(linkLabel)}
       </Link>
