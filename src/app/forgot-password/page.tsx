@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
         </p>
       )}
       {status === "error" && (
-        <p role="alert" className="text-center text-sm text-[#cf3033]">
+        <p role="alert" className="text-center text-sm text-[#cf3033] dark:text-destructive">
           <LocalizedText message="Something went wrong. Please try again later." />
         </p>
       )}

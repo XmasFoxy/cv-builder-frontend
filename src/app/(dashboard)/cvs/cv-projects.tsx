@@ -68,7 +68,7 @@ export function CvProjects({ cvId, items, options, initialQuery }: {
             onChange={(event) => changeQuery({ ...query, search: event.target.value })}
             className="h-11 rounded-full border-[var(--cvs-divider)] pr-4 pl-10" />
         </form>
-        <Button variant="ghost" disabled={!options} className="ml-auto h-11 gap-3 px-4 text-[#b31f24] uppercase"
+        <Button variant="ghost" disabled={!options} className="ml-auto h-11 gap-3 px-4 text-(--dashboard-accent) uppercase"
           onClick={(event) => openDialog({ action: "add", projects: available }, event.currentTarget)}>
           <Plus aria-hidden="true" /> <LocalizedText message="Add project" />
         </Button>

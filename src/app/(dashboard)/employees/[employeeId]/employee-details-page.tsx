@@ -44,19 +44,19 @@ function DetailsNavigation({ employeeId, query, tab, name }: NavigationProps & {
   return (
     <>
       <LocalizedNav label="Breadcrumb">
-        <ol className="flex flex-wrap items-center gap-2 text-[#626262]">
+        <ol className="flex flex-wrap items-center gap-2 text-(--dashboard-muted)">
           <li>
             <Link
               href={employeesHref(query)}
               prefetch={false}
-              className="rounded hover:text-[#2e2e2e] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#626262]"
+              className="rounded hover:text-(--dashboard-text) hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)"
             >
               <LocalizedText message="Employees" />
             </Link>
           </li>
           {name && (
-            <li className="inline-flex min-w-0 items-center gap-2 text-[#b31f24]">
-              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-[#626262]" />
+            <li className="inline-flex min-w-0 items-center gap-2 text-(--dashboard-accent)">
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-(--dashboard-muted)" />
               <UserRound aria-hidden="true" className="size-4 shrink-0" />
               <span className="wrap-anywhere">{name}</span>
             </li>
@@ -75,7 +75,7 @@ function DetailsNavigation({ employeeId, query, tab, name }: NavigationProps & {
                 href={employeeProfileHref(employeeId, query, key)}
                 aria-current={key === tab ? "page" : undefined}
                 prefetch={false}
-                className="flex min-h-12 items-center justify-center border-b-2 border-transparent px-1 py-2 text-center text-xs font-semibold uppercase hover:text-[#b31f24] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#626262] aria-[current=page]:border-[#c42529] aria-[current=page]:text-[#b31f24] @sm:text-sm"
+                className="flex min-h-12 items-center justify-center border-b-2 border-transparent px-1 py-2 text-center text-xs font-semibold uppercase hover:text-(--dashboard-accent) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--dashboard-muted) aria-[current=page]:border-(--dashboard-accent-border) aria-[current=page]:text-(--dashboard-accent) @sm:text-sm"
               >
                 <LocalizedText message={label} />
               </Link>
@@ -115,7 +115,7 @@ async function DetailsContent<Data extends { user: EmployeeIdentity }>({
         {result.status === "missing" ? (
           <>
             <h1 className="text-2xl font-medium"><LocalizedText message="Employee not found" /></h1>
-            <p className="mt-2 text-[#626262]"><LocalizedText message="The employee may have been removed from the list." /></p>
+            <p className="mt-2 text-(--dashboard-muted)"><LocalizedText message="The employee may have been removed from the list." /></p>
           </>
         ) : (
           <>

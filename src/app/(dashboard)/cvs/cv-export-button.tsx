@@ -43,10 +43,10 @@ export function CvExportButton({ href }: { href?: string }) {
   return (
     <div data-cv-export-controls className="ml-auto text-right">
       <Button variant="outline" disabled={!href || pending} aria-busy={pending} onClick={download}
-        className="h-10 min-w-40 rounded-full border-[#b31f24] bg-transparent px-5 text-[#b31f24] uppercase hover:text-[#b31f24]">
+        className="h-10 min-w-40 rounded-full border-(--dashboard-accent) bg-transparent px-5 text-(--dashboard-accent) uppercase hover:bg-(--dashboard-hover) hover:text-(--dashboard-accent) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-accent) dark:border-(--dashboard-accent) dark:bg-transparent dark:hover:bg-(--dashboard-hover)">
         <LocalizedText message={pending ? "Exporting…" : "Export PDF"} />
       </Button>
-      {error && <p role="alert" className="mt-2 text-sm text-destructive"><LocalizedText message={error} /></p>}
+      {error && <p role="alert" className="mt-2 text-sm text-(--dashboard-accent)"><LocalizedText message={error} /></p>}
     </div>
   );
 }

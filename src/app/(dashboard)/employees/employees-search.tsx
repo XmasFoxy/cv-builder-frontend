@@ -68,7 +68,7 @@ export function EmployeesSearch({ search, sort }: { search: string; sort?: Emplo
       )}
       <Search
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-3 my-auto size-5 text-[#626262]"
+        className="pointer-events-none absolute inset-y-0 left-3 my-auto size-5 text-(--dashboard-muted)"
       />
       <Input
         aria-label={t("Search employees")}
@@ -77,7 +77,7 @@ export function EmployeesSearch({ search, sort }: { search: string; sort?: Emplo
         placeholder={t("Search")}
         value={draft}
         onChange={(event) => updateDraft(event.target.value)}
-        className="h-11 w-full rounded-full border border-[#aaa] bg-transparent pr-4 pl-10 text-sm placeholder:text-[#626262] focus-visible:border-[#aaa] focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#626262]"
+        className="h-11 w-full rounded-full border border-(--dashboard-divider) bg-transparent pr-4 pl-10 text-sm placeholder:text-(--dashboard-muted) focus-visible:border-(--dashboard-divider) focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)"
       />
     </form>
   );

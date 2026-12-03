@@ -25,13 +25,20 @@ it("opens a blank modal by keyboard, keeps focus inside, and returns focus on Es
   const dialog = await screen.findByRole("dialog", { name: "Create CV" });
   const form = within(dialog);
   const name = form.getByRole("textbox", { name: "Name" });
+  const education = form.getByRole("textbox", { name: "Education" });
+  const description = form.getByRole("textbox", { name: "Description" });
+  const cancel = form.getByRole("button", { name: "Cancel" });
   expect(name).toHaveValue("");
   expect(form.getByRole("button", { name: "Create" })).toBeDisabled();
   await waitFor(() => expect(name).toHaveFocus());
 
-  for (let index = 0; index < 5; index++) {
+  for (const control of [education, description, cancel, name]) {
     await user.tab();
-    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    await waitFor(() => expect(control).toHaveFocus());
+  }
+  for (const control of [cancel, description, education, name]) {
+    await user.tab({ shift: true });
+    await waitFor(() => expect(control).toHaveFocus());
   }
   expect(name).toHaveAccessibleDescription("Name is required");
   await user.keyboard("[Escape]");

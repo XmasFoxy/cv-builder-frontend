@@ -12,7 +12,7 @@ type Tab = "skills" | "languages";
 export function MyQualificationsPage({ tab }: { tab: Tab }) {
   return (
     <section className="@container font-[family-name:var(--font-geist-sans)]">
-      <h1 className="text-base font-normal text-[#626262]"><LocalizedText message={tab === "skills" ? "Skills" : "Languages"} /></h1>
+      <h1 className="text-base font-normal text-(--dashboard-muted)"><LocalizedText message={tab === "skills" ? "Skills" : "Languages"} /></h1>
       <Suspense fallback={<EmployeeDetailsLoading tab={tab} />}>
         <MyQualifications tab={tab} />
       </Suspense>

@@ -40,11 +40,11 @@ export function EmployeesTable({
         role: "region",
         "aria-label": t("Employees table"),
         tabIndex: 0,
-        className: "mt-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#626262]",
+        className: "mt-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)",
       }}
     >
       <TableHeader>
-        <TableRow className="border-b border-[#aaa]">
+        <TableRow className="border-b border-(--dashboard-divider)">
           {columns.map(({ label, sortField }) => {
             const activeOrder = sort && sort.sort_by === sortField ? sort.sort_order : undefined;
             const nextOrder = activeOrder === "ASC" ? "DESC" : "ASC";
@@ -60,13 +60,13 @@ export function EmployeesTable({
                 {sortField && search !== undefined ? (
                   <Link
                     aria-label={t(nextOrder === "ASC" ? "{label}, sort ascending" : "{label}, sort descending", { label: t(label) })}
-                    className="inline-flex items-center gap-1 rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#626262]"
+                    className="inline-flex items-center gap-1 rounded hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)"
                     href={employeesHref({ search, sort: { sort_by: sortField, sort_order: nextOrder } })}
                     prefetch={false}
                     scroll={false}
                   >
                     {t(label)}
-                    <Icon aria-hidden="true" className={activeOrder ? "size-4" : "size-4 text-[#777]"} />
+                    <Icon aria-hidden="true" className={activeOrder ? "size-4" : "size-4 text-(--dashboard-muted)"} />
                   </Link>
                 ) : (
                   <span className={label === "Avatar" || label === "Profile" ? "sr-only" : undefined}>{t(label)}</span>
@@ -96,7 +96,7 @@ export function EmployeesRows({
         const [initial] = name;
 
         return (
-          <TableRow key={id} className="h-[72px] border-b border-[#aaa]">
+          <TableRow key={id} className="h-[72px] border-b border-(--dashboard-divider)">
             <TableCell className="px-4 py-3">
               <EmployeeAvatar src={profile.avatar} initials={initial?.toUpperCase() ?? ""} />
             </TableCell>
@@ -113,7 +113,7 @@ export function EmployeesRows({
                 className={buttonVariants({
                   variant: "ghost",
                   size: "icon",
-                  className: "size-10 rounded-full text-[#626262] hover:bg-[#e3e3e6] focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[#626262]",
+                  className: "size-10 rounded-full text-(--dashboard-muted) hover:bg-(--dashboard-active) focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)",
                 })}
               >
                 <ChevronRight aria-hidden="true" className="size-5" />
@@ -124,7 +124,7 @@ export function EmployeesRows({
       })}
       {!items?.length && (
         <TableRow>
-          <TableCell colSpan={columns.length} className="px-4 py-6 text-[#626262]">
+          <TableCell colSpan={columns.length} className="px-4 py-6 text-(--dashboard-muted)">
             {items ? (
               t("No users found")
             ) : (

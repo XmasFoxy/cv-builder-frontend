@@ -1,6 +1,46 @@
 import type { MessageTranslations } from "../locales";
 
 export const commonMessages = {
+  "Theme": {
+    fr: "Thème",
+    de: "Design",
+    it: "Tema",
+    pl: "Motyw",
+    pt: "Tema",
+    ru: "Тема",
+    es: "Tema",
+    uk: "Тема",
+  },
+  "Device settings": {
+    fr: "Paramètres de l’appareil",
+    de: "Geräteeinstellungen",
+    it: "Impostazioni del dispositivo",
+    pl: "Ustawienia urządzenia",
+    pt: "Configurações do dispositivo",
+    ru: "Настройки устройства",
+    es: "Configuración del dispositivo",
+    uk: "Налаштування пристрою",
+  },
+  "Light": {
+    fr: "Clair",
+    de: "Hell",
+    it: "Chiaro",
+    pl: "Jasny",
+    pt: "Claro",
+    ru: "Светлая",
+    es: "Claro",
+    uk: "Світла",
+  },
+  "Dark": {
+    fr: "Sombre",
+    de: "Dunkel",
+    it: "Scuro",
+    pl: "Ciemny",
+    pt: "Escuro",
+    ru: "Тёмная",
+    es: "Oscuro",
+    uk: "Темна",
+  },
   "Language": {
     fr: "Langue",
     de: "Sprache",

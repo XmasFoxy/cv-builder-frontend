@@ -66,10 +66,10 @@ export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
           const error = errors[name]?.message;
           return (
             <div key={name} className="min-w-0">
-              <label htmlFor={id} className="block px-4 text-xs text-[#626262]">{t(label)}</label>
+              <label htmlFor={id} className="block px-4 text-xs text-(--dashboard-muted)">{t(label)}</label>
               <Input {...register(name)} id={id} required aria-invalid={Boolean(error)}
-                aria-describedby={error ? `${id}-error` : undefined} className="h-12 rounded-none border-[#aaa] px-3" />
-              {error && <p id={`${id}-error`} className="mt-1 text-xs text-[#b31f24]">{t(error)}</p>}
+                aria-describedby={error ? `${id}-error` : undefined} className="h-12 rounded-none border-(--dashboard-divider) px-3" />
+              {error && <p id={`${id}-error`} className="mt-1 text-xs text-(--dashboard-accent)">{t(error)}</p>}
             </div>
           );
         })}
@@ -78,20 +78,20 @@ export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
           const error = errors[name]?.message;
           return (
             <div key={name} className="min-w-0">
-              <label htmlFor={id} className="block px-4 text-xs text-[#626262]">{t(label)}</label>
+              <label htmlFor={id} className="block px-4 text-xs text-(--dashboard-muted)">{t(label)}</label>
               <NativeSelect {...register(name)} id={id} required aria-invalid={Boolean(error)}
                 aria-describedby={error ? `${id}-error` : undefined}
-                className="w-full [&>select]:h-12 [&>select]:rounded-none [&>select]:border-[#aaa] [&>select]:pl-3">
+                className="w-full [&>select]:h-12 [&>select]:rounded-none [&>select]:border-(--dashboard-divider) [&>select]:pl-3">
                 <NativeSelectOption value="">{t(name === "departmentId" ? "Select department" : "Select position")}</NativeSelectOption>
                 {choices.map((item) => <NativeSelectOption key={item.id} value={item.id}>{item.name}</NativeSelectOption>)}
               </NativeSelect>
-              {error && <p id={`${id}-error`} className="mt-1 text-xs text-[#b31f24]">{t(error)}</p>}
+              {error && <p id={`${id}-error`} className="mt-1 text-xs text-(--dashboard-accent)">{t(error)}</p>}
             </div>
           );
         })}
       </fieldset>
       <div className="mt-8 flex flex-wrap items-start justify-end gap-x-6 gap-y-3">
-        {outcome && <p role={saved ? "status" : "alert"} className={saved ? "text-sm text-[#2e2e2e]" : "text-sm text-[#b31f24]"}>{t(outcome)}</p>}
+        {outcome && <p role={saved ? "status" : "alert"} className={saved ? "text-sm text-(--dashboard-text)" : "text-sm text-(--dashboard-accent)"}>{t(outcome)}</p>}
         {canVerifyEmail && <SendVerificationButton email={employee.email} />}
         <Button type="submit" disabled={!isDirty || !isValid || isSubmitting}
           className="h-12 min-w-40 rounded-full bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">

@@ -51,7 +51,7 @@ export function EmployeeProfileDetails({ employee, name, options, isEmployeeOwne
           />
         )}
         <h1 className="mt-7 text-2xl font-medium wrap-anywhere">{name}</h1>
-        <p className="mt-1 text-[#626262] wrap-anywhere">{email}</p>
+        <p className="mt-1 text-(--dashboard-muted) wrap-anywhere">{email}</p>
         <p className="mt-1">
           {hasMembershipDate ? (
             <>{memberSincePrefix}<time dateTime={memberSince.toISOString()}>{dateFormat.format(memberSince)}</time>{memberSinceSuffix}</>
@@ -62,9 +62,9 @@ export function EmployeeProfileDetails({ employee, name, options, isEmployeeOwne
         <dl className="mt-12 grid gap-x-8 gap-y-5 @md:grid-cols-2">
           {fields.map(({ label, value }) => (
             <div key={label} className="min-w-0">
-              <dt className="px-4 text-xs text-[#626262]">{t(label)}</dt>
-              <dd className="flex min-h-12 items-center border border-[#aaa] px-3 py-2 wrap-anywhere">
-                {value || <span className="text-[#626262]">—<span className="sr-only"><LocalizedText message="Not provided" /></span></span>}
+              <dt className="px-4 text-xs text-(--dashboard-muted)">{t(label)}</dt>
+              <dd className="flex min-h-12 items-center border border-(--dashboard-divider) px-3 py-2 wrap-anywhere">
+                {value || <span className="text-(--dashboard-muted)">—<span className="sr-only"><LocalizedText message="Not provided" /></span></span>}
               </dd>
             </div>
           ))}

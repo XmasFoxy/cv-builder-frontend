@@ -61,7 +61,7 @@ export function EmployeeLanguages({ languages, ...props }: Surface & {
   );
 }
 
-const itemClass = "h-auto min-h-12 w-full items-start justify-start gap-4 px-4 py-2 text-left text-base font-normal whitespace-normal text-[#626262] aria-pressed:bg-[#f6dadd] aria-pressed:text-[#831b20]";
+const itemClass = "h-auto min-h-12 w-full items-start justify-start gap-4 px-4 py-2 text-left text-base font-normal whitespace-normal text-(--dashboard-muted) aria-pressed:bg-(--dashboard-accent-soft) aria-pressed:text-(--dashboard-accent-soft-text)";
 const toolClass = "h-11 gap-3 px-4 uppercase";
 
 function Qualifications({ kind, name, userId, groups, catalog, indicator, levels }: Surface & {
@@ -107,13 +107,13 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
   return (
     <div className="mx-auto max-w-[852px] space-y-8 pt-8">
       {!standalone && <h1 className="sr-only">{t("{section} for {name}", { section: t(label), name })}</h1>}
-      {kind === "skill" && items.length === 0 && <p className="text-[#626262]"><LocalizedText message="No skills added yet" /></p>}
+      {kind === "skill" && items.length === 0 && <p className="text-(--dashboard-muted)"><LocalizedText message="No skills added yet" /></p>}
       {groups.map((group) => {
         const header = `${headingId}-${group.id}`;
         return (
           <section key={group.id} aria-labelledby={header}>
             <h2 id={header}>{group.id === "current-languages" || group.id === "uncategorized" ? t(group.name) : group.name}</h2>
-            {group.items.length === 0 ? <p className="mt-4 text-[#626262]"><LocalizedText message="No languages added yet" /></p> : (
+            {group.items.length === 0 ? <p className="mt-4 text-(--dashboard-muted)"><LocalizedText message="No languages added yet" /></p> : (
               <ul role="list" className="mt-4 grid gap-x-4 @lg:grid-cols-2 @4xl:grid-cols-3">
                 {group.items.map((item) => {
                   const pressed = selectedNames.includes(item.name);
@@ -158,7 +158,7 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
               <Button variant="ghost" className={toolClass} onClick={exitSelection}><LocalizedText message="Cancel" /></Button>
               <QualificationDialog userId={userId} kind={kind} standalone={standalone} levels={levels}
                 intent={{ action: "remove", names: selectedNames }}
-                trigger={<Button variant="ghost" disabled={selectedNames.length === 0} className={`${toolClass} text-[#b31f24]`}>
+                trigger={<Button variant="ghost" disabled={selectedNames.length === 0} className={`${toolClass} text-(--dashboard-accent)`}>
                   <Trash2 aria-hidden="true" /> {t(standalone && kind === "skill" ? "Delete" : "Remove")} ({selectedNames.length})
                 </Button>}
                 onSaved={() => {
@@ -171,12 +171,12 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
               {options && (
                 <QualificationDialog userId={userId} kind={kind} standalone={standalone} levels={levels}
                   intent={{ action: "add", options }}
-                  trigger={<Button variant="ghost" className={`${toolClass} text-[#626262]`}>
+                  trigger={<Button variant="ghost" className={`${toolClass} text-(--dashboard-muted)`}>
                     <Plus aria-hidden="true" /> {t(`Add ${kind}`)}
                   </Button>}
                   onSaved={() => setAnnouncement(t(kind === "skill" ? "Skill added" : "Language added"))} />
               )}
-              <Button ref={removeButton} variant="ghost" disabled={items.length === 0} className={`${toolClass} text-[#b31f24]`}
+              <Button ref={removeButton} variant="ghost" disabled={items.length === 0} className={`${toolClass} text-(--dashboard-accent)`}
                 onClick={() => { setSelecting(true); setAnnouncement(t(`Select ${kind}s to remove`)); }}>
                 <Trash2 aria-hidden="true" /> {t(`Remove ${kind}s`)}
               </Button>

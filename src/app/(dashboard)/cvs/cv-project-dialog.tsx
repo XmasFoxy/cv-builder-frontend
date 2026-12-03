@@ -224,7 +224,7 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
                     {roleChoices.map((role) => (
                       <label key={role} className="flex min-h-7 items-center gap-2 wrap-anywhere">
                         <input type="checkbox" checked={roles.includes(role)}
-                          className="size-4 shrink-0 accent-[#b51f24] focus-visible:outline-2 focus-visible:outline-offset-2"
+                          className="size-4 shrink-0 accent-(--dashboard-accent) focus-visible:outline-2 focus-visible:outline-offset-2"
                           onChange={(event) => {
                             setRoles(event.target.checked ? [...roles, role] : roles.filter((current) => current !== role));
                             touch("roles");

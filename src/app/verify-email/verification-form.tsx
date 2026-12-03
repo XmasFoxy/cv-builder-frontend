@@ -123,12 +123,12 @@ export function VerificationForm() {
                 inputs.current[index + 1]?.focus();
               }
             }}
-            className="h-10 w-9 rounded-none border-[#aaa] p-0 text-center text-xl focus-visible:border-[#b51f24] focus-visible:ring-[#b51f24]/40 aria-invalid:border-[#b51f24] sm:size-12 md:text-2xl dark:border-muted-foreground dark:focus-visible:border-[#ff9b9c] dark:focus-visible:ring-[#ff9b9c]/40 dark:aria-invalid:border-[#ff9b9c]"
+            className="h-10 w-9 rounded-none border-[#aaa] p-0 text-center text-xl focus-visible:border-[#b51f24] focus-visible:ring-[#b51f24]/40 aria-invalid:border-[#b51f24] sm:size-12 md:text-2xl dark:border-muted-foreground dark:focus-visible:border-destructive dark:focus-visible:ring-destructive/40 dark:aria-invalid:border-destructive"
           />
         ))}
       </fieldset>
       {error && (
-        <p id="verification-error" role="alert" className="text-center text-sm text-[#b51f24] dark:text-[#ff9b9c]">
+        <p id="verification-error" role="alert" className="text-center text-sm text-[#b51f24] dark:text-destructive">
           {t(error)}
         </p>
       )}
@@ -137,7 +137,7 @@ export function VerificationForm() {
       )}
       <div className="mt-4 flex flex-col items-center gap-5">
         <Button type="submit" disabled={pending}
-          className="h-12 min-w-40 rounded-full bg-[#c42529] text-white shadow-sm hover:bg-[#a91e22] focus-visible:ring-[#b51f24]/45">
+          className="h-12 min-w-40 rounded-full bg-[#c42529] text-white shadow-sm hover:bg-[#a91e22] focus-visible:ring-[#b51f24]/45 dark:focus-visible:ring-destructive">
           {t(pending ? "CONFIRMING…" : "CONFIRM")}
         </Button>
         <Link href="/employees" className="rounded text-sm font-medium text-[#626262] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-muted-foreground">

@@ -6,6 +6,7 @@ import { LocalizedText } from "@/components/providers/language-provider";
 
 import { ChangePasswordForm } from "./change-password-form";
 import { LanguageSelect } from "./language-select";
+import { ThemeSelect } from "./theme-select";
 
 export default function SettingsPage() {
   return (
@@ -23,6 +24,7 @@ async function SettingsContent() {
 
   return (
     <>
+      <ThemeSelect />
       <LanguageSelect />
       <ChangePasswordForm />
     </>
