@@ -5,10 +5,10 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 
 import { createApolloClient } from "@/lib/apollo-client";
-import { readViewer } from "@/lib/current-employee";
 import { authenticatedRequest, isRejected, withMutationSession } from "@/lib/session";
 
 import { skillMasteryLabels } from "../employees/[employeeId]/qualification-levels";
+import { loadCvSkillState } from "./cv-skills-data";
 import { isCvId } from "./cvs-url";
 
 const name = z.string().min(1);
@@ -37,10 +37,24 @@ export async function changeCvSkills(cvId: string, input: CvSkillChange) {
   const { action, ...skill } = parsed.data;
   const outcome = await withMutationSession(async (token) => {
     try {
-      if ((await readViewer(token))?.role !== "Employee") return "forbidden";
+      const state = await loadCvSkillState(cvId, token);
+      if (state === "not-found") return "forbidden";
+      if (typeof state === "string") return state;
+
+      let categoryId: string | null | undefined;
+      if (action === "add") {
+        const profileSkill = state.cv.user?.profile.skills.find(({ name }) => name === skill.name);
+        if (!profileSkill) return "missingOwnerSkill";
+        categoryId = profileSkill.categoryId;
+      } else if (action === "update") {
+        const cvSkill = state.cv.skills.find(({ name }) => name === skill.name);
+        if (!cvSkill) return "missingCvSkill";
+        categoryId = cvSkill.categoryId;
+      }
+
       const { data } = await createApolloClient().mutate<Partial<Record<(typeof mutationFields)[keyof typeof mutationFields], { id: string }>>>({
         mutation: mutations[action],
-        variables: { skill: { ...skill, cvId } },
+        variables: { skill: { ...skill, cvId, ...(categoryId !== undefined && { categoryId }) } },
         ...authenticatedRequest(token),
       });
       return data?.[mutationFields[action]]?.id === cvId ? "saved" : "unavailable";

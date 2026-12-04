@@ -171,7 +171,7 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
                     const selection = intent.projects.find(({ id }) => id === event.target.value);
                     setProject(selection);
                     setStart(selection?.start_date ?? "");
-                    setEnd("");
+                    setEnd(selection?.end_date ?? "");
                   }}>
                   {intent.action === "add" ? (
                     <>
