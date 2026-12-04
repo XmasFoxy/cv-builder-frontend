@@ -101,7 +101,10 @@ it("prefills catalog fields, validates dates and roles, and preserves the form o
   const start = dialog.getByLabelText("Start Date");
   const end = dialog.getByLabelText("End Date");
   expect(start).toHaveValue("2024-01-01");
+  expect(end).toHaveValue("2024-12-31");
   expect(end).toHaveAttribute("max", "2024-12-31");
+  expect(start).toBeEnabled();
+  expect(end).toBeEnabled();
 
   const developer = dialog.getByRole("checkbox", { name: "Developer" });
   await user.click(developer);
@@ -135,6 +138,42 @@ it("prefills catalog fields, validates dates and roles, and preserves the form o
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   rerender(view([first]));
   expect(screen.getByText("Media Studio")).toBeVisible();
+});
+
+it("replaces both date defaults when switching projects and saves the selected catalog period", async () => {
+  const user = userEvent.setup();
+  vi.mocked(changeCvProject).mockResolvedValue("saved");
+  render(view([]));
+  await user.click(screen.getByRole("button", { name: "Add project" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Add project" }));
+  const select = dialog.getByRole("combobox", { name: "Name" });
+  const start = dialog.getByLabelText("Start Date");
+  const end = dialog.getByLabelText("End Date");
+
+  await user.selectOptions(select, studio.id);
+  fireEvent.change(start, { target: { value: "2024-03-01" } });
+  fireEvent.change(end, { target: { value: "2024-10-01" } });
+  expect(start).toHaveValue("2024-03-01");
+  expect(end).toHaveValue("2024-10-01");
+
+  await user.selectOptions(select, sales.id);
+  expect(start).toHaveValue("2024-04-01");
+  expect(end).toHaveValue("");
+  expect(end).not.toHaveAttribute("max");
+
+  await user.selectOptions(select, "");
+  expect(start).toHaveValue("");
+  expect(end).toHaveValue("");
+
+  await user.selectOptions(select, studio.id);
+  expect(start).toHaveValue("2024-01-01");
+  expect(end).toHaveValue("2024-12-31");
+  await user.click(dialog.getByRole("checkbox", { name: "Developer" }));
+  await user.click(dialog.getByRole("button", { name: "Add" }));
+  expect(changeCvProject).toHaveBeenCalledExactlyOnceWith("7", {
+    action: "add", projectId: "10", start_date: "2024-01-01", end_date: "2024-12-31",
+    roles: ["Developer"], responsibilities: [],
+  });
 });
 
 it("updates a legacy assignment, links server validation to the field and confirms removal", async () => {
