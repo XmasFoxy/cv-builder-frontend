@@ -68,8 +68,11 @@ it("filters only assigned projects by name and domain and sorts with URL state",
   await user.clear(search);
 
   const rows = () => table.getAllByRole("button", { name: /actions for/i }).map((button) => button.getAttribute("aria-label"));
-  await user.click(table.getByRole("button", { name: "Start Date, sort ascending" }));
+  const sortByStart = table.getByRole("button", { name: "Start Date, sort ascending" });
+  sortByStart.focus();
+  await user.keyboard("{Enter}");
   expect(rows()).toEqual(["Actions for Media Studio", "Actions for Sales Dashboard"]);
+  expect(sortByStart).toHaveFocus();
   await user.click(table.getByRole("button", { name: "Start Date, sort descending" }));
   expect(rows()).toEqual(["Actions for Sales Dashboard", "Actions for Media Studio"]);
   expect(window.location.search).toContain("project_sort=start_date");

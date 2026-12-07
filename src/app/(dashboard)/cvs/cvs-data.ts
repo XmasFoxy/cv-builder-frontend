@@ -1,4 +1,5 @@
 import { gql } from "@apollo/client";
+import { ServerError } from "@apollo/client/errors";
 import { notFound } from "next/navigation";
 
 import { createApolloClient } from "@/lib/apollo-client";
@@ -45,7 +46,7 @@ const EMPLOYEE_CVS_QUERY = gql`
   }
 `;
 
-export async function getCvs(query: CvsQuery): Promise<CvsResult | null> {
+export async function getCvs(query: CvsQuery): Promise<CvsResult | "connection-error" | null> {
   const destination = cvsHref(query);
   const token = await readAccessToken(destination);
   const role = readCvAccessClaims(token)?.role;
@@ -72,6 +73,12 @@ export async function getCvs(query: CvsQuery): Promise<CvsResult | null> {
   } catch (error) {
     if (isRejected(error, "unauthorized")) {
       return redirectForSession(destination);
+    }
+    if (
+      (ServerError.is(error) && error.statusCode >= 500) ||
+      (error instanceof Error && ["TypeError", "TimeoutError", "AbortError"].includes(error.name))
+    ) {
+      return "connection-error";
     }
     return null;
   }

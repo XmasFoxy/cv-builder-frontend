@@ -1,36 +1,51 @@
 import { LocalizedText } from "@/components/providers/language-provider";
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { RetryButton } from "@/components/layout/retry-button";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
 
+import { CreateCvDialog } from "./create-cv-dialog";
+import { CvsConnectionError } from "./cvs-connection-error";
 import { getCvs, type CvsResult } from "./cvs-data";
+import { CvsSearch } from "./cvs-search";
 import { CvsTable } from "./cvs-table";
 import { cvsHref, type CvsQuery } from "./cvs-url";
 
 export async function CvsContent({ query }: { query: CvsQuery }) {
   const result = await getCvs(query);
-  if (!result) {
-    return (
-      <CvsTable query={query} message={
+  if (result === "connection-error") return <CvsConnectionError />;
+
+  if (result) {
+    const lastPage = Math.max(result.total_pages, 1);
+    if (result.page > lastPage) redirect(cvsHref({ ...query, page: lastPage }));
+  }
+
+  return (
+    <CvsListLayout query={query}>
+      <CvsTable query={query} items={result?.items} message={result ? (
+        <p role="status"><LocalizedText message={query.search ? "No CVs found" : "You have no CVs yet"} /></p>
+      ) : (
         <>
           <p role="alert"><LocalizedText message="Failed to load CVs" /></p>
           <RetryButton />
         </>
-      } />
-    );
-  }
+      )} />
+      {result && result.total_pages > 1 && <CvsPagination query={query} result={result} />}
+    </CvsListLayout>
+  );
+}
 
-  const lastPage = Math.max(result.total_pages, 1);
-  if (result.page > lastPage) redirect(cvsHref({ ...query, page: lastPage }));
-
+export function CvsListLayout({ query, children }: { query: CvsQuery; children: ReactNode }) {
   return (
-    <>
-      <CvsTable query={query} items={result.items} message={
-        <p role="status"><LocalizedText message={query.search ? "No CVs found" : "You have no CVs yet"} /></p>
-      } />
-      {result.total_pages > 1 && <CvsPagination query={query} result={result} />}
-    </>
+    <section data-cvs-page>
+      <h1 className="text-base font-medium"><LocalizedText message="CVs" /></h1>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <CvsSearch search={query.search} sortOrder={query.sortOrder} />
+        <CreateCvDialog />
+      </div>
+      {children}
+    </section>
   );
 }
 

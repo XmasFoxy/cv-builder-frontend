@@ -73,6 +73,29 @@ it("announces a load error and refreshes the current route when retried", async 
   expect(router.refresh).toHaveBeenCalledOnce();
 });
 
+it("shows the connection retry screen and restores the current list without changing its URL", async () => {
+  const path = "/cvs?search=Frontend&page=2&sort_by=name&sort_order=DESC";
+  window.history.replaceState(null, "", path);
+  const filters = readCvsQuery(new URLSearchParams(window.location.search));
+  vi.mocked(getCvs).mockResolvedValueOnce("connection-error");
+  const { rerender } = render(await CvsContent({ query: filters }));
+
+  const error = screen.getByRole("region", { name: "Oops" });
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  await userEvent.click(within(error).getByRole("button", { name: "RETRY" }));
+  expect(router.refresh).toHaveBeenCalledOnce();
+  expect(router.replace).not.toHaveBeenCalled();
+  expect(window.location.pathname + window.location.search).toBe(path);
+
+  vi.mocked(getCvs).mockResolvedValueOnce({ ...result, total: 11, page: 2, total_pages: 2 });
+  rerender(await CvsContent({ query: filters }));
+
+  expect(screen.getByRole("searchbox")).toHaveValue("Frontend");
+  expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveAttribute("aria-sort", "descending");
+  expect(screen.getByText("Page 2 of 2")).toHaveAttribute("aria-current", "page");
+  expect(screen.queryByRole("region", { name: "Oops" })).not.toBeInTheDocument();
+});
+
 it.each([
   ["ASC", "ascending", "descending", "&sort_by=name&sort_order=DESC"],
   ["DESC", "descending", "ascending", ""],

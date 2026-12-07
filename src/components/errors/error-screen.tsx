@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { useId, type ReactNode } from "react";
 
 import { LocalizedText } from "@/components/providers/language-provider";
@@ -6,17 +7,23 @@ export function ErrorScreen({
   heading,
   description,
   children,
+  embedded = false,
 }: {
   heading: string;
   description: ReactNode;
   children?: ReactNode;
+  embedded?: boolean;
 }) {
   const headingId = useId();
+  const Container = embedded ? "section" : "main";
 
   return (
-    <main
+    <Container
       aria-labelledby={headingId}
-      className="grid min-h-screen place-items-center bg-[#f5f5f7] px-6 py-10 text-[#2e2e2e] dark:bg-background dark:text-foreground"
+      className={cn(
+        "grid place-items-center bg-[#f5f5f7] px-6 py-10 text-[#2e2e2e] dark:bg-background dark:text-foreground",
+        embedded ? "min-h-[calc(100dvh-4rem)]" : "min-h-screen",
+      )}
       style={{ fontFamily: "var(--font-geist-sans, Arial), sans-serif" }}
     >
       <div className="w-full max-w-[480px] text-center">
@@ -37,16 +44,17 @@ export function ErrorScreen({
         <p className="mt-6 text-base leading-6">{description}</p>
         {children}
       </div>
-    </main>
+    </Container>
   );
 }
 
-export function ErrorAction({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+export function ErrorAction({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="mt-6 h-12 w-[220px] max-w-full cursor-pointer rounded-full bg-[#c82929] px-6 text-sm font-medium text-white shadow-md transition-colors hover:bg-[#b92525] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c82929] active:bg-[#a61f1f] dark:focus-visible:outline-destructive"
+      disabled={disabled}
+      className="mt-6 h-12 w-[220px] max-w-full cursor-pointer rounded-full bg-[#c82929] px-6 text-sm font-medium text-white shadow-md transition-colors hover:bg-[#b92525] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c82929] active:bg-[#a61f1f] disabled:pointer-events-none disabled:opacity-60 dark:focus-visible:outline-destructive"
     >
       {children}
     </button>
