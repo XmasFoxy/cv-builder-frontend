@@ -64,8 +64,27 @@ it("preserves the current query when the API rejects the access token and refres
   await expect(getCvs(query)).rejects.toThrow(`/api/auth/refresh?next=${encodeURIComponent(destination)}`);
 });
 
-it("returns the retryable error result when the API is unavailable", async () => {
+it.each([
+  new TypeError("fetch failed"),
+  new DOMException("The operation timed out", "TimeoutError"),
+  new DOMException("The operation was aborted", "AbortError"),
+])("distinguishes a failed GraphQL request from an application error (%s)", async (error) => {
   store.get.mockReturnValue({ value: token("Employee") });
-  fetchMock.mockRejectedValueOnce(new Error("network failure"));
+  fetchMock.mockRejectedValueOnce(error);
+
+  await expect(getCvs(query)).resolves.toBe("connection-error");
+});
+
+it("classifies an HTTP 503 response as a connection error", async () => {
+  store.get.mockReturnValue({ value: token("Employee") });
+  fetchMock.mockResolvedValueOnce(new Response("Service unavailable", { status: 503 }));
+
+  await expect(getCvs(query)).resolves.toBe("connection-error");
+});
+
+it("keeps an application error in the table's own retry state", async () => {
+  store.get.mockReturnValue({ value: token("Employee") });
+  fetchMock.mockResolvedValueOnce(Response.json({ errors: [{ message: "Could not resolve CVs" }] }));
+
   await expect(getCvs(query)).resolves.toBeNull();
 });

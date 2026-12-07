@@ -20,6 +20,8 @@ export type CvPreviewSource = {
 };
 
 type SkillUsage = { first: string; last: string };
+type MissingCvDetails = "Name" | "Education" | "Description";
+type MissingProfileDetails = "Full name" | "Position";
 type SkillGroup = {
   id: string | null;
   name: string;
@@ -65,7 +67,14 @@ export function buildCvPreview(cv: CvPreviewSource, categories: SkillCategory[],
   const employee = profile?.full_name?.trim();
   const position = cv.user?.position?.name.trim();
   if (!name || !education || !description || !profile || !employee || !position) {
-    return { status: "empty", name } as const;
+    const details: MissingCvDetails[] = [];
+    const profileDetails: MissingProfileDetails[] = [];
+    if (!name) details.push("Name");
+    if (!education) details.push("Education");
+    if (!description) details.push("Description");
+    if (!employee) profileDetails.push("Full name");
+    if (!position) profileDetails.push("Position");
+    return { status: "empty", name, missing: { details, profile: profileDetails } } as const;
   }
 
   const today = now.toISOString().slice(0, 10);
@@ -118,3 +127,4 @@ export function buildCvPreview(cv: CvPreviewSource, categories: SkillCategory[],
 }
 
 export type CvPreviewDocumentData = Extract<ReturnType<typeof buildCvPreview>, { status: "ready" }>;
+export type CvPreviewMissingData = Extract<ReturnType<typeof buildCvPreview>, { status: "empty" }>["missing"];

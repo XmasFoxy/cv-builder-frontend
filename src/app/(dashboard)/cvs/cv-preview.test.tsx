@@ -2,6 +2,8 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { LanguageProvider } from "@/components/providers/language-provider";
+
 import { CvPreviewContent, CvPreviewLoading } from "./cv-preview-content";
 import { getCvPreview } from "./cv-preview-data";
 import { buildCvPreview, type CvPreviewSource } from "./cv-preview-model";
@@ -41,9 +43,10 @@ const source: CvPreviewSource = {
   }],
 };
 const today = new Date("2026-11-25T12:00:00Z");
+const request = { cvId: "7", query: { search: "App", page: 2, sortOrder: "DESC" } } as const;
 
 async function renderPage() {
-  return render(await CvPreviewContent({ cvId: "7", query: { search: "App", page: 2, sortOrder: "DESC" } }));
+  return render(await CvPreviewContent(request));
 }
 
 afterEach(() => {
@@ -121,11 +124,40 @@ it("announces loading and disables export", () => {
   expect(screen.getByRole("button", { name: "Export PDF" })).toBeDisabled();
 });
 
-it("disables export when required information is missing", async () => {
-  vi.mocked(getCvPreview).mockResolvedValue(buildCvPreview({ ...source, education: null }, categories, today));
-  await renderPage();
+it("links to the current CV details with its list context and enables export after missing details are filled", async () => {
+  vi.mocked(getCvPreview)
+    .mockResolvedValueOnce(buildCvPreview({ ...source, name: " ", education: null, description: "\n " }, categories, today))
+    .mockResolvedValueOnce(buildCvPreview(source, categories, today));
+  const view = await renderPage();
+
   expect(await screen.findByText("CV preview is not available.")).toBeVisible();
+  for (const field of ["Name", "Education", "Description"]) {
+    expect(screen.getByText(field, { selector: "li" })).toBeVisible();
+  }
+  expect(screen.getByRole("link", { name: "Edit CV details" }))
+    .toHaveAttribute("href", "/cvs/7?search=App&page=2&sort_by=name&sort_order=DESC");
+  expect(screen.queryByRole("link", { name: "Edit my profile" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Export PDF" })).toBeDisabled();
+
+  view.rerender(await CvPreviewContent(request));
+  expect(await screen.findByRole("heading", { name: "Ada Example" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Export PDF" })).toBeEnabled();
+  expect(screen.queryByRole("link", { name: "Edit CV details" })).not.toBeInTheDocument();
+});
+
+it("lists only missing profile data and links to the employee's own profile in their language", async () => {
+  vi.mocked(getCvPreview).mockResolvedValue(buildCvPreview({
+    ...source,
+    user: { ...source.user!, position: null, profile: { ...source.user!.profile, full_name: "  " } },
+  }, categories, today));
+
+  render(<LanguageProvider locale="uk">{await CvPreviewContent(request)}</LanguageProvider>);
+
+  expect(screen.getByText("Ім’я та прізвище", { selector: "li" })).toBeVisible();
+  expect(screen.getByText("Посада", { selector: "li" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Редагувати мій профіль" })).toHaveAttribute("href", "/profile");
+  expect(screen.queryByRole("link", { name: "Редагувати дані резюме" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Завантажити PDF" })).toBeDisabled();
 });
 
 it("offers a retry when loading fails", async () => {
@@ -133,6 +165,8 @@ it("offers a retry when loading fails", async () => {
   await renderPage();
   expect(await screen.findByRole("alert")).toHaveTextContent("Failed to load CV preview");
   expect(screen.getByRole("button", { name: "Export PDF" })).toBeDisabled();
+  expect(screen.queryByRole("link", { name: "Edit CV details" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Edit my profile" })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Retry" }));
   expect(refresh).toHaveBeenCalledOnce();
 });
