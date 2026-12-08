@@ -1,19 +1,16 @@
-import { MockedProvider } from "@apollo/client/testing/react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { GraphQLError } from "graphql";
-import { expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 
-import { FORGOT_PASSWORD_MUTATION } from "@/graphql/auth";
+import { requestPasswordReset } from "./actions";
 import ForgotPasswordPage from "./page";
 
+vi.mock("./actions", () => ({ requestPasswordReset: vi.fn() }));
+
 const email = "test@example.com";
-const request = { query: FORGOT_PASSWORD_MUTATION, variables: { auth: { email } } };
 const confirmation = "If an account exists for this email, you’ll receive password reset instructions.";
 
-function renderPage(mocks: React.ComponentProps<typeof MockedProvider>["mocks"] = []) {
-  render(<MockedProvider mocks={mocks}><ForgotPasswordPage /></MockedProvider>);
-}
+beforeEach(() => vi.resetAllMocks());
 
 async function submit(value: string) {
   const user = userEvent.setup();
@@ -22,30 +19,27 @@ async function submit(value: string) {
 }
 
 it("shows validation and provides a way back to sign in", async () => {
-  renderPage();
+  render(<ForgotPasswordPage />);
   await submit("invalid");
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Enter a valid email address");
   expect(screen.getByRole("link", { name: "CANCEL" })).toHaveAttribute("href", "/login");
+  expect(requestPasswordReset).not.toHaveBeenCalled();
 });
 
-it("shows confirmation when GraphQL returns a null result", async () => {
-  renderPage([{ request, result: { data: { forgotPassword: null } } }]);
+it("requests a password reset and shows the generic confirmation", async () => {
+  vi.mocked(requestPasswordReset).mockResolvedValue("complete");
+  render(<ForgotPasswordPage />);
   await submit(email);
 
-  expect(await screen.findByRole("status")).toHaveTextContent(confirmation);
-});
-
-it("shows the same confirmation when delivery is undisclosed", async () => {
-  renderPage([{ request, result: { errors: [new GraphQLError("failedToSendEmail")] } }]);
-  await submit(email);
-
+  expect(requestPasswordReset).toHaveBeenCalledWith({ email });
   expect(await screen.findByRole("status")).toHaveTextContent(confirmation);
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
 it("preserves the email when a request fails", async () => {
-  renderPage([{ request, error: new Error("Connection unavailable") }]);
+  vi.mocked(requestPasswordReset).mockRejectedValue(new Error("Connection unavailable"));
+  render(<ForgotPasswordPage />);
   await submit(email);
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Please try again later.");
