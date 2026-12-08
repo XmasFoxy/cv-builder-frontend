@@ -11,7 +11,7 @@ async function CurrentEmployeeSidebar() {
   const token = (await cookies()).get(accessCookie)?.value;
   const viewer = token ? await readViewer(token).catch(() => null) : null;
   const name = [viewer?.first_name?.trim(), viewer?.last_name?.trim()].filter(Boolean).join(" ");
-  return <AppSidebar name={name} />;
+  return <AppSidebar name={name} avatar={viewer?.avatar} />;
 }
 
 export default function DashboardLayout({
@@ -27,7 +27,7 @@ export default function DashboardLayout({
 
       <main
         tabIndex={0}
-        className="min-w-0 flex-1 overflow-auto px-8 py-8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--dashboard-muted)"
+        className="relative min-h-0 min-w-0 flex-1 overflow-auto px-8 py-8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--dashboard-muted)"
       >
         {children}
       </main>

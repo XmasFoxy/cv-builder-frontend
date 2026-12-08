@@ -7,13 +7,14 @@ export type Viewer = { id: string; role: "Employee" | "Admin" | null };
 type ViewerDetails = Viewer & {
   first_name: string | null;
   last_name: string | null;
+  avatar: string | null;
   email: string | null;
   is_verified: boolean | null;
 };
 
 const VIEWER_QUERY = gql`
   query CurrentEmployee {
-    me { id role first_name last_name email is_verified }
+    me { id role first_name last_name avatar email is_verified }
   }
 `;
 

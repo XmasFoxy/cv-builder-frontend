@@ -2,7 +2,7 @@
 
 import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -17,7 +17,6 @@ export function CvProjectsTable({ query, items, renderActions, onSort, message }
   message?: ReactNode;
 }) {
   const t = useTranslation();
-  const responsibilitiesHeader = useId();
 
   function sortHeader(field: ProjectSort, width: string) {
     const current = query?.sort === field;
@@ -49,7 +48,6 @@ export function CvProjectsTable({ query, items, renderActions, onSort, message }
           {sortHeader("start_date", "w-[4.75rem] @2xl:w-[6.5rem] @4xl:w-[20%]")}
           {sortHeader("end_date", "w-[4.75rem] @2xl:w-[6.5rem] @4xl:w-[20%]")}
           <TableHead scope="col" className="w-9 @4xl:w-14"><span className="sr-only"><LocalizedText message="Actions" /></span></TableHead>
-          <TableHead scope="col" id={responsibilitiesHeader} className="sr-only"><LocalizedText message="Responsibilities" /></TableHead>
         </TableRow>
       </TableHeader>
       {items?.map((item) => {
@@ -70,14 +68,14 @@ export function CvProjectsTable({ query, items, renderActions, onSort, message }
               {project.description && (
                 <TableRow className="border-0">
                   <TableCell colSpan={5} className="px-1.5 pt-0 pb-4 leading-relaxed wrap-anywhere whitespace-pre-wrap text-muted-foreground @2xl:px-2 @4xl:px-4">
-                    {project.description}
+                    <p>{project.description}</p>
                   </TableCell>
                 </TableRow>
               )}
               {responsibilities.length > 0 && (
                 <TableRow className="border-0">
-                  <TableCell colSpan={5} headers={responsibilitiesHeader} className="px-1.5 pt-0 pb-4 @2xl:px-2 @4xl:px-4">
-                    <ul role="list" aria-labelledby={responsibilitiesHeader} className="flex flex-wrap gap-1.5">
+                  <TableCell colSpan={5} className="px-1.5 pt-0 pb-4 @2xl:px-2 @4xl:px-4">
+                    <ul role="list" aria-label={t("Responsibilities")} className="flex flex-wrap gap-1.5">
                       {responsibilities.map((text, index) => (
                         <li key={index} className="max-w-full rounded-full bg-muted px-2 py-0.5 text-xs wrap-anywhere whitespace-pre-wrap">{text}</li>
                       ))}

@@ -198,8 +198,8 @@
 }
 
 [data-cv-project-dialog] [data-catalog-field] {
-  pointer-events: auto;
   cursor: not-allowed;
+  user-select: none;
   opacity: 1;
   background-color: var(--cv-catalog-background);
   border-color: var(--cv-catalog-border);
@@ -208,6 +208,7 @@
 
 [data-cv-project-dialog] [data-slot="native-select-wrapper"]:has(select[data-catalog-field]) {
   opacity: 1;
+  cursor: not-allowed;
 }
 
 @layer base {

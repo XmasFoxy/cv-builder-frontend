@@ -50,8 +50,10 @@ it("filters only assigned projects by name and domain and sorts with URL state",
   const user = userEvent.setup();
   render(view());
   const table = within(screen.getByRole("table", { name: "CV projects" }));
-  expect(table.getByRole("columnheader", { name: /responsibilities/i })).toBeVisible();
-  expect(table.getByText("Review changes")).toBeVisible();
+  expect(table.getAllByRole("columnheader")).toHaveLength(5);
+  const descriptions = table.getAllByRole("cell", { name: "Production service" });
+  expect(descriptions.map((cell) => cell.getAttribute("colspan"))).toEqual(["5", "5"]);
+  expect(table.getByRole("list", { name: "Responsibilities" })).toHaveTextContent("Review changes");
   expect(table.queryByText("Unassigned")).not.toBeInTheDocument();
 
   const search = screen.getByRole("searchbox");
@@ -95,10 +97,14 @@ it("prefills catalog fields, validates dates and roles, and preserves the form o
   const add = dialog.getByRole("button", { name: "Add" });
   expect(add).toBeDisabled();
   await user.selectOptions(select, studio.id);
-  expect(dialog.getByLabelText("Domain")).toBeDisabled();
-  expect(dialog.getByLabelText("Domain")).toHaveValue("Entertainment");
-  expect(dialog.getByLabelText("Description")).toBeDisabled();
-  expect(dialog.getByLabelText("Description")).toHaveValue("Production service");
+  for (const [name, value] of [["Domain", "Entertainment"], ["Description", "Production service"]]) {
+    const field = dialog.getByRole("group", { name });
+    expect(field).toHaveAttribute("aria-disabled", "true");
+    expect(field).toHaveTextContent(value);
+    expect(dialog.queryByRole("textbox", { name })).not.toBeInTheDocument();
+    await user.click(field);
+    expect(field).not.toHaveFocus();
+  }
   const environment = within(dialog.getByRole("group", { name: "Environment" }));
   expect(environment.getByRole("list").parentElement).toBeDisabled();
   expect(environment.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["React", "PostgreSQL"]);

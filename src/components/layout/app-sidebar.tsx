@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, Settings, UserRound } from "lucide-react";
+import { EmployeeAvatar } from "@/app/(dashboard)/employees/employee-avatar";
 
 import { signOut } from "@/app/login/logout";
 import { useTranslation } from "@/components/providers/language-provider";
@@ -35,7 +36,7 @@ const navigation = [
   },
 ];
 
-export function AppSidebar({ name }: { name?: string } = {}) {
+export function AppSidebar({ name, avatar = null }: { name?: string; avatar?: string | null } = {}) {
   const t = useTranslation();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
@@ -115,9 +116,8 @@ export function AppSidebar({ name }: { name?: string } = {}) {
         <DropdownMenu>
           <DropdownMenuTrigger type="button" aria-label={menuLabel} title={collapsed ? profileLabel : undefined}
             className="flex w-full cursor-pointer items-center gap-3 rounded-md text-left hover:bg-(--dashboard-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#cf3033] font-medium text-white" aria-hidden="true">
-              {name ? Array.from(name)[0].toUpperCase() : <UserRound className="size-5" />}
-            </span>
+            <EmployeeAvatar src={avatar} initials={name ? Array.from(name)[0].toUpperCase() : <UserRound className="size-5" />}
+              className="shrink-0 bg-[#cf3033] font-medium" />
             {!collapsed && <span className="truncate text-base text-(--dashboard-profile)">{profileLabel}</span>}
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-48 [font-family:var(--font-geist-sans),sans-serif]">

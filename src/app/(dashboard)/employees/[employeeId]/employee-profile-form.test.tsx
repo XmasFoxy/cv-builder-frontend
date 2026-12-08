@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { sendVerificationEmail } from "@/app/verify-email/actions";
@@ -58,6 +58,27 @@ it("displays validation inline and retains edits when saving fails", async () =>
   await userEvent.click(update);
   expect(await screen.findByRole("alert")).toHaveTextContent("Failed to update profile");
   expect(firstName).toHaveValue("Grace");
+});
+
+it("dismisses the save notice automatically while the profile stays open", async () => {
+  vi.mocked(saveEmployeeProfile).mockResolvedValue("updated");
+  render(<EmployeeProfileForm employee={employee} options={options} canVerifyEmail />);
+  const update = screen.getByRole("button", { name: "Update" });
+  fireEvent.change(screen.getByRole("textbox", { name: "First Name" }), { target: { value: "Grace" } });
+  await waitFor(() => expect(update).toBeEnabled());
+
+  vi.useFakeTimers();
+  try {
+    await act(async () => { fireEvent.click(update); });
+    expect(screen.getByRole("status")).toHaveTextContent("Profile updated");
+    act(() => { vi.advanceTimersByTime(4_999); });
+    expect(screen.getByRole("status")).toHaveTextContent("Profile updated");
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(screen.getByRole("textbox", { name: "First Name" })).toHaveValue("Grace");
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("requires all four fields only when saving the employee's own profile", async () => {

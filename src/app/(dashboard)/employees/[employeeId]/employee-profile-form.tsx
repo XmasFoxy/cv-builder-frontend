@@ -3,7 +3,7 @@
 import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,8 @@ const nameFields = [
   { name: "last_name", label: "Last Name" },
 ] as const;
 
+const noticeDuration = 5_000;
+
 export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
   employee: EmployeeProfile;
   options: ProfileOptions;
@@ -26,7 +28,7 @@ export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
   const fieldPrefix = useId();
   const t = useTranslation();
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [savedUntil, setSavedUntil] = useState<number | null>(null);
   const { formState: { errors, isDirty, isSubmitting, isValid }, handleSubmit, register, reset } = useForm<EmployeeProfileFields>({
     defaultValues: {
       first_name: employee.profile.first_name ?? "",
@@ -43,13 +45,19 @@ export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
     { name: "positionId", label: "Position", choices: options.positions },
   ] as const;
 
+  useEffect(() => {
+    if (savedUntil === null) return;
+    const timeout = window.setTimeout(() => setSavedUntil(null), Math.max(0, savedUntil - Date.now()));
+    return () => window.clearTimeout(timeout);
+  }, [savedUntil]);
+
   async function save(values: EmployeeProfileFields) {
     setError("");
-    setSaved(false);
+    setSavedUntil(null);
     const result = await saveEmployeeProfile(employee.id, values).catch(() => "unavailable");
     if (result === "updated") {
       reset(values);
-      setSaved(true);
+      setSavedUntil(Date.now() + noticeDuration);
     } else if (result === "partial") {
       setError("Department and position were saved. Try again to save your name.");
     } else {
@@ -58,7 +66,7 @@ export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
   }
 
   return (
-    <form className="mt-12" noValidate onSubmit={handleSubmit(save)} aria-busy={isSubmitting}>
+    <form className="mt-12" noValidate onSubmit={(event) => void handleSubmit(save)(event)} aria-busy={isSubmitting}>
       <fieldset disabled={isSubmitting} className="grid gap-x-8 gap-y-5 @md:grid-cols-2">
         <legend className="sr-only"><LocalizedText message="Profile information" /></legend>
         {nameFields.map(({ name, label }) => {
@@ -91,10 +99,10 @@ export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
         })}
       </fieldset>
       <div role="status" className="fixed inset-e-5 top-5 z-50 w-80 max-w-[calc(100vw-2.5rem)]">
-        {saved && (
+        {savedUntil !== null && (
           <div className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-green-600 bg-green-100 px-4 py-2 font-semibold text-green-950 shadow-sm dark:border-green-500 dark:bg-green-950 dark:text-green-100">
             <LocalizedText message="Profile updated" />
-            <Button type="button" size="icon" variant="ghost" aria-label={t("Close")} onClick={() => setSaved(false)}
+            <Button type="button" size="icon" variant="ghost" aria-label={t("Close")} onClick={() => setSavedUntil(null)}
               className="size-8 shrink-0 hover:bg-green-200 dark:hover:bg-green-900">
               <X aria-hidden="true" className="size-4" />
             </Button>

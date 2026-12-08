@@ -3,6 +3,7 @@
 import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 
+import { qualificationButtons } from "@/components/layout/skill-presentation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -155,8 +156,8 @@ export function QualificationDialog({ userId, kind, standalone, intent, levels, 
           )}
           {message && <p role="alert" className="text-sm text-destructive">{t(message)}</p>}
           <DialogFooter className="m-0 flex-row flex-wrap justify-end gap-4 rounded-none border-0 bg-transparent p-0 pt-2">
-            <DialogClose render={<Button variant="outline" disabled={pending} className="h-12 min-w-32 rounded-full border-current bg-transparent uppercase sm:min-w-40 dark:border-current dark:bg-transparent" />}><LocalizedText message="Cancel" /></DialogClose>
-            <Button type="submit" disabled={!change || pending} className="h-12 min-w-32 rounded-full bg-[#b51f24] text-white uppercase hover:bg-[#95191d] sm:min-w-40">
+            <DialogClose render={<Button variant="outline" disabled={pending} className={qualificationButtons.neutral} />}><LocalizedText message="Cancel" /></DialogClose>
+            <Button type="submit" disabled={!change || pending} className={qualificationButtons.primary}>
               {t(pending ? "Saving…" : submitLabel)}
             </Button>
           </DialogFooter>

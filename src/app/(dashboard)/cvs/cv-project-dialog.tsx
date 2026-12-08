@@ -191,9 +191,11 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
                 {errorText("project")}
               </div>
               <div className="grid content-start gap-1">
-                <label htmlFor={`${id}-domain`}><LocalizedText message="Domain" /></label>
-                <Input id={`${id}-domain`} data-catalog-field disabled value={project?.domain ?? ""}
-                  title={project?.domain} className="h-12 rounded-none" />
+                <p id={`${id}-domain`}><LocalizedText message="Domain" /></p>
+                <div role="group" aria-labelledby={`${id}-domain`} aria-disabled="true" data-catalog-field
+                  className="flex min-h-12 items-center border px-2.5 py-2 wrap-anywhere">
+                  {project?.domain}
+                </div>
               </div>
             </div>
             <div className="grid gap-2">
@@ -218,9 +220,11 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
               </p>}
             </div>
             <div className="grid gap-1.5">
-              <label htmlFor={`${id}-description`}><LocalizedText message="Description" /></label>
-              <Textarea id={`${id}-description`} data-catalog-field disabled value={project?.description ?? ""}
-                className="min-h-20 resize-none rounded-none" />
+              <p id={`${id}-description`}><LocalizedText message="Description" /></p>
+              <div role="group" aria-labelledby={`${id}-description`} aria-disabled="true" data-catalog-field
+                className="min-h-20 border px-2.5 py-2 wrap-anywhere whitespace-pre-wrap">
+                {project?.description}
+              </div>
             </div>
             <fieldset disabled className="min-w-0">
               <legend className="mb-1.5"><LocalizedText message="Environment" /></legend>
