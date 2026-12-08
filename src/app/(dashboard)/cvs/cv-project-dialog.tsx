@@ -17,8 +17,8 @@ export type ProjectIntent =
   | { action: "update" | "remove"; item: CvProject };
 
 const titles = { add: "Add project", update: "Update project", remove: "Remove project" };
-const actions = { add: "Add", update: "Save", remove: "Confirm" };
-const saving = { add: "Adding…", update: "Saving…", remove: "Removing…" };
+const actions = { add: "Add", update: "Save" };
+const saving = { add: "Adding…", update: "Saving…" };
 
 const systemErrors = {
   expired: "Your session has expired. Sign in to continue.",
@@ -87,7 +87,7 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
   const changed = !item || start !== item.start_date || end !== (item.end_date ?? "") ||
     roles.length !== item.roles.length || roles.some((role) => !item.roles.includes(role)) ||
     responsibilities !== existingResponsibilities;
-  const valid = action === "remove" || (changed && !Object.keys(validation).length && !Object.keys(remoteErrors).length);
+  const valid = changed && !Object.keys(validation).length && !Object.keys(remoteErrors).length;
 
   function touch(field: Fields) {
     setTouched((previous) => ({ ...previous, [field]: true }));
@@ -113,8 +113,8 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!project || !valid || submitting.current) return;
-    const change: CvProjectChange = action === "remove" ? { action, projectId: project.id } : {
+    if (action === "remove" || !project || !valid || submitting.current) return;
+    const change: CvProjectChange = {
       action,
       projectId: project.id,
       start_date: start,
@@ -132,7 +132,7 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
       const result = await changeCvProject(cvId, change);
       if (result === "saved") {
         setOpen(false);
-        onSaved(t(action === "add" ? "{name} added" : action === "update" ? "{name} updated" : "{name} removed", { name: project.name }));
+        onSaved(t(action === "add" ? "{name} added" : "{name} updated", { name: project.name }));
       } else if (Object.hasOwn(fieldErrors, result)) {
         setRemoteErrors(fieldErrors[result as keyof typeof fieldErrors]);
       } else {
@@ -149,23 +149,31 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!submitting.current) setOpen(nextOpen); }}
       onOpenChangeComplete={(nextOpen) => { if (!nextOpen) onClose(); }}>
-      <DialogContent finalFocus={returnFocus} showCloseButton={false}
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:max-w-xl">
+      <DialogContent finalFocus={returnFocus} showCloseButton={action !== "remove"} data-cv-project-dialog
+        overlayClassName="bg-black/55 supports-backdrop-filter:backdrop-blur-none dark:bg-black/35"
+        className={`max-h-[calc(100dvh-2rem)] overflow-y-auto ${action === "remove" ? "p-5 sm:max-w-xl" : "rounded-none p-6 sm:max-w-[54rem]"}`}>
         <DialogTitle className="text-lg">{t(titles[action])}</DialogTitle>
-        {action === "remove" && (
-          <DialogDescription className="wrap-anywhere">{t("Are you sure you want to remove project {name}?", { name: item?.project.name ?? "" })}</DialogDescription>
-        )}
-        <form onSubmit={submit} noValidate aria-busy={pending} className="grid gap-4"
-          onChange={() => setRemoteErrors({})}>
-          {intent.action === "add" && intent.projects.length === 0 && (
-            <p role="status" className="text-muted-foreground"><LocalizedText message="No projects available to add." /></p>
-          )}
-          {action !== "remove" && (
-            <>
-              <div className="grid gap-1.5">
+        {action === "remove" ? (
+          <>
+            <DialogDescription><LocalizedText message="Removing this project is unavailable because it could also remove it from other CVs." /></DialogDescription>
+            <DialogFooter className="m-0 justify-end rounded-none border-0 bg-transparent p-0">
+              <DialogClose render={<Button variant="outline" className="h-11 min-w-24 rounded-full px-5 uppercase" />}>
+                <LocalizedText message="Close" />
+              </DialogClose>
+            </DialogFooter>
+          </>
+        ) : (
+          <form onSubmit={submit} noValidate aria-busy={pending} className="grid gap-4"
+            onChange={() => setRemoteErrors({})}>
+            {intent.action === "add" && intent.projects.length === 0 && (
+              <p role="status" className="text-muted-foreground"><LocalizedText message="No projects available to add." /></p>
+            )}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid content-start gap-1">
                 <label htmlFor={`${id}-project`}><LocalizedText message="Name" /></label>
                 <NativeSelect {...inputProps("project")} required disabled={pending || action === "update"}
-                  value={project?.id ?? ""} className="w-full [&>select]:h-10"
+                  value={project?.id ?? ""} data-catalog-field={action === "update" || undefined}
+                  className="w-full [&>select]:h-12 [&>select]:rounded-none"
                   onChange={(event) => {
                     if (intent.action !== "add") return;
                     const selection = intent.projects.find(({ id }) => id === event.target.value);
@@ -182,76 +190,87 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
                 </NativeSelect>
                 {errorText("project")}
               </div>
-              <div className="grid gap-1.5">
-                <label htmlFor={`${id}-domain`}><LocalizedText message="Domain" /></label>
-                <Input id={`${id}-domain`} disabled value={project?.domain ?? ""} />
-              </div>
-              <div className="grid gap-2">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="grid gap-1.5">
-                    <label htmlFor={`${id}-start`}><LocalizedText message="Start Date" /></label>
-                    <Input {...inputProps("start", project && durationId)} required type="date" value={start}
-                      min={project?.start_date} max={project?.end_date ?? undefined} disabled={pending}
-                      onChange={(event) => { setStart(event.target.value); touch("start"); }} />
-                    {errorText("start")}
-                  </div>
-                  <div className="grid gap-1.5">
-                    <label htmlFor={`${id}-end`}><LocalizedText message="End Date" /></label>
-                    <Input {...inputProps("end", project && durationId)} type="date" value={end}
-                      min={start || project?.start_date} max={project?.end_date ?? undefined} disabled={pending}
-                      onChange={(event) => { setEnd(event.target.value); touch("end"); }} />
-                    {errorText("end")}
-                  </div>
+              <div className="grid content-start gap-1">
+                <p id={`${id}-domain`}><LocalizedText message="Domain" /></p>
+                <div role="group" aria-labelledby={`${id}-domain`} aria-disabled="true" data-catalog-field
+                  className="flex min-h-12 items-center border px-2.5 py-2 wrap-anywhere">
+                  {project?.domain}
                 </div>
-                {project && <p id={durationId} className="text-xs text-muted-foreground">
-                  <LocalizedText message="Project duration" /> {projectDate(project.start_date)} – {project.end_date ? projectDate(project.end_date) : t("Till now")}
-                </p>}
               </div>
-              <div className="grid gap-1.5">
-                <label htmlFor={`${id}-description`}><LocalizedText message="Description" /></label>
-                <Textarea id={`${id}-description`} disabled value={project?.description ?? ""} />
+            </div>
+            <div className="grid gap-2">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <label htmlFor={`${id}-start`}><LocalizedText message="Start Date" /></label>
+                  <Input {...inputProps("start", project && durationId)} required type="date" value={start}
+                    min={project?.start_date} max={project?.end_date ?? undefined} disabled={pending} className="h-12 rounded-none"
+                    onChange={(event) => { setStart(event.target.value); touch("start"); }} />
+                  {errorText("start")}
+                </div>
+                <div className="grid gap-1.5">
+                  <label htmlFor={`${id}-end`}><LocalizedText message="End Date" /></label>
+                  <Input {...inputProps("end", project && durationId)} type="date" value={end}
+                    min={start || project?.start_date} max={project?.end_date ?? undefined} disabled={pending} className="h-12 rounded-none"
+                    onChange={(event) => { setEnd(event.target.value); touch("end"); }} />
+                  {errorText("end")}
+                </div>
               </div>
-              <div className="grid gap-1.5">
-                <label htmlFor={`${id}-environment`}><LocalizedText message="Environment" /></label>
-                <Input id={`${id}-environment`} disabled value={project?.environment.join(", ") ?? ""} />
+              {project && <p id={durationId} className="text-xs text-muted-foreground">
+                <LocalizedText message="Project duration" /> {projectDate(project.start_date)} – {project.end_date ? projectDate(project.end_date) : t("Till now")}
+              </p>}
+            </div>
+            <div className="grid gap-1.5">
+              <p id={`${id}-description`}><LocalizedText message="Description" /></p>
+              <div role="group" aria-labelledby={`${id}-description`} aria-disabled="true" data-catalog-field
+                className="min-h-20 border px-2.5 py-2 wrap-anywhere whitespace-pre-wrap">
+                {project?.description}
               </div>
-              <fieldset aria-labelledby={rolesLabel} aria-invalid={Boolean(error("roles"))}
-                aria-describedby={error("roles") ? `${id}-roles-error` : undefined} disabled={pending}
-                onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) touch("roles"); }}>
-                <legend id={rolesLabel} className="mb-1.5"><LocalizedText message="Roles (required)" /></legend>
-                {roleChoices.length ? (
-                  <div className="grid max-h-28 gap-x-4 gap-y-1 overflow-y-auto rounded-lg border px-3 py-2 sm:grid-cols-2">
-                    {roleChoices.map((role) => (
-                      <label key={role} className="flex min-h-7 items-center gap-2 wrap-anywhere">
-                        <input type="checkbox" checked={roles.includes(role)}
-                          className="size-4 shrink-0 accent-(--dashboard-accent) focus-visible:outline-2 focus-visible:outline-offset-2"
-                          onChange={(event) => {
-                            setRoles(event.target.checked ? [...roles, role] : roles.filter((current) => current !== role));
-                            touch("roles");
-                          }} />
-                        {role}
-                      </label>
-                    ))}
-                  </div>
-                ) : <p className="text-muted-foreground"><LocalizedText message="No roles available." /></p>}
-                {errorText("roles")}
-              </fieldset>
-              <div className="grid gap-1.5">
-                <label htmlFor={`${id}-responsibilities`}><LocalizedText message="Responsibilities" /></label>
-                <Textarea id={`${id}-responsibilities`} value={responsibilities} disabled={pending} aria-describedby={`${id}-responsibilities-hint`}
-                  onChange={(event) => setResponsibilities(event.target.value)} />
-                <p id={`${id}-responsibilities-hint`} className="text-xs text-muted-foreground"><LocalizedText message="Enter one responsibility per line." /></p>
-              </div>
-            </>
-          )}
-          {message && <p role="alert" className="text-destructive">{t(message)}</p>}
-          <DialogFooter className="-mx-5 -mb-5 flex-row justify-end">
-            <DialogClose render={<Button autoFocus={action === "remove"} variant="outline" disabled={pending} className="uppercase" />}><LocalizedText message="Cancel" /></DialogClose>
-            <Button type="submit" disabled={!valid || pending} className="bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
-              {t(pending ? saving[action] : actions[action])}
-            </Button>
-          </DialogFooter>
-        </form>
+            </div>
+            <fieldset disabled className="min-w-0">
+              <legend className="mb-1.5"><LocalizedText message="Environment" /></legend>
+              <ul role="list" data-catalog-field className="flex min-h-12 flex-wrap items-center gap-1.5 border px-2.5 py-2">
+                {project?.environment.map((technology, index) => (
+                  <li key={index} className="max-w-full rounded-full border border-current px-2.5 py-0.5 wrap-anywhere">{technology}</li>
+                ))}
+              </ul>
+            </fieldset>
+            <fieldset aria-labelledby={rolesLabel} aria-invalid={Boolean(error("roles"))}
+              aria-describedby={error("roles") ? `${id}-roles-error` : undefined} disabled={pending}
+              onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) touch("roles"); }}>
+              <legend id={rolesLabel} className="mb-1.5"><LocalizedText message="Roles (required)" /></legend>
+              {roleChoices.length ? (
+                <div className="grid max-h-24 gap-x-4 gap-y-1 overflow-y-auto border px-3 py-2 sm:grid-cols-2">
+                  {roleChoices.map((role) => (
+                    <label key={role} className="flex min-h-7 items-center gap-2 wrap-anywhere">
+                      <input type="checkbox" checked={roles.includes(role)}
+                        className="size-4 shrink-0 accent-(--dashboard-accent) focus-visible:outline-2 focus-visible:outline-offset-2"
+                        onChange={(event) => {
+                          setRoles(event.target.checked ? [...roles, role] : roles.filter((current) => current !== role));
+                          touch("roles");
+                        }} />
+                      {role}
+                    </label>
+                  ))}
+                </div>
+              ) : <p className="text-muted-foreground"><LocalizedText message="No roles available." /></p>}
+              {errorText("roles")}
+            </fieldset>
+            <div className="grid gap-1.5">
+              <label htmlFor={`${id}-responsibilities`}><LocalizedText message="Responsibilities" /></label>
+              <Textarea id={`${id}-responsibilities`} value={responsibilities} disabled={pending} aria-describedby={`${id}-responsibilities-hint`}
+                className="min-h-12 rounded-none"
+                onChange={(event) => setResponsibilities(event.target.value)} />
+              <p id={`${id}-responsibilities-hint`} className="text-xs text-muted-foreground"><LocalizedText message="Enter one responsibility per line." /></p>
+            </div>
+            {message && <p role="alert" className="text-destructive">{t(message)}</p>}
+            <DialogFooter className="m-0 flex-row justify-end rounded-none border-0 bg-transparent p-0 pt-1">
+              <DialogClose render={<Button variant="outline" disabled={pending} className="h-11 min-w-24 rounded-full px-5 uppercase sm:min-w-36" />}><LocalizedText message="Cancel" /></DialogClose>
+              <Button type="submit" disabled={!valid || pending} className="h-11 min-w-24 rounded-full bg-[#b51f24] px-5 text-white uppercase hover:bg-[#95191d] sm:min-w-36">
+                {t(pending ? saving[action] : actions[action])}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   );

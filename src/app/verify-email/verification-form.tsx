@@ -9,6 +9,7 @@ import { AuthLayout } from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useVerificationNotice } from "@/store/use-verification-notice";
+import { loginHref, profileVerificationPath, verificationPath } from "@/lib/sign-in-destination";
 import { verifyEmail } from "./actions";
 
 const codeLength = 6;
@@ -20,7 +21,7 @@ const errorMessages = {
   unavailable: "Something went wrong. Please try again later.",
 };
 
-export function VerificationForm() {
+export function VerificationForm({ fromProfile = false }: { fromProfile?: boolean } = {}) {
   const t = useTranslation();
   const router = useRouter();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
@@ -69,7 +70,7 @@ export function VerificationForm() {
     setPending(true);
     const result = await verifyEmail(code).catch(() => "unavailable" as const);
     if (result === "success") {
-      router.replace("/employees");
+      router.replace(fromProfile ? "/profile" : "/employees");
       return;
     }
 
@@ -133,7 +134,7 @@ export function VerificationForm() {
         </p>
       )}
       {needsSignIn && (
-        <Link className="self-center text-sm underline" href="/login?next=%2Fverify-email"><LocalizedText message="SIGN IN" /></Link>
+        <Link className="self-center text-sm underline" href={loginHref(fromProfile ? profileVerificationPath : verificationPath)}><LocalizedText message="SIGN IN" /></Link>
       )}
       <div className="mt-4 flex flex-col items-center gap-5">
         <Button type="submit" disabled={pending}

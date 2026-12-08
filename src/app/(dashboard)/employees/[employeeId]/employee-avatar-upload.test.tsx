@@ -1,17 +1,23 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { EmployeeAvatarUpload } from "./employee-avatar-upload";
+import { prepareAvatarUpload } from "./prepare-avatar-upload";
 import { uploadEmployeeAvatar } from "./upload-employee-avatar";
 
 vi.mock("./upload-employee-avatar", () => ({ uploadEmployeeAvatar: vi.fn() }));
+vi.mock("./prepare-avatar-upload", () => ({ prepareAvatarUpload: vi.fn() }));
 const upload = vi.mocked(uploadEmployeeAvatar);
+const prepare = vi.mocked(prepareAvatarUpload);
 
 const currentAvatar = "https://example.test/previous.png";
 const nextAvatar = "https://example.test/latest.png";
 const png = new File(["image"], "avatar.png", { type: "image/png" });
 
-beforeEach(() => upload.mockReset());
+beforeEach(() => {
+  upload.mockReset();
+  prepare.mockReset().mockImplementation(async (file) => file);
+});
 
 function renderUpload(src: string | null = currentAvatar) {
   const view = render(<EmployeeAvatarUpload userId="17" src={src} initials="AL" />);
@@ -36,7 +42,7 @@ it("opens the file picker via the keyboard and uploads automatically while retai
   expect(openPicker).toHaveBeenCalledOnce();
   fireEvent.change(input, { target: { files: [png] } });
 
-  expect(upload).toHaveBeenCalledOnce();
+  await waitFor(() => expect(upload).toHaveBeenCalledOnce());
   expect(upload.mock.calls[0][0]).toBe("17");
   expect(upload.mock.calls[0][1].get("avatar")).toMatchObject({ name: png.name, type: png.type });
   expect(screen.getByRole("status")).toHaveTextContent("Uploading avatar");
@@ -95,6 +101,15 @@ it("keeps the avatar on a rejected upload and allows retrying the same file", as
   expect(await screen.findByText("Avatar updated.")).toBeVisible();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   expect(container.querySelector("img")).toHaveAttribute("src", nextAvatar);
+});
+
+it("rejects an image that cannot be decoded before submitting", async () => {
+  const { container, input } = renderUpload();
+  prepare.mockResolvedValue(null);
+  await userEvent.upload(input, png);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Choose a valid PNG, JPG, JPEG or GIF image.");
+  expect(container.querySelector("img")).toHaveAttribute("src", currentAvatar);
+  expect(upload).not.toHaveBeenCalled();
 });
 
 it("reports invalid image contents returned by GraphQL", async () => {

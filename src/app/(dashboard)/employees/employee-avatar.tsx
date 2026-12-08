@@ -1,4 +1,5 @@
 import { Avatar } from "@base-ui/react/avatar";
+import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -8,7 +9,7 @@ export function EmployeeAvatar({
   className,
 }: {
   src: string | null;
-  initials: string;
+  initials: ReactNode;
   className?: string;
 }) {
   return (

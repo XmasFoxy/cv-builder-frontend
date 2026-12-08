@@ -8,10 +8,20 @@ export const masteryLevels = {
   Expert: { width: "100%", color: "#bf3639", track: "#efc3c4" },
 } satisfies Record<EmployeeSkill["mastery"], { width: string; color: string; track: string }>;
 
-export function LevelIndicator({ level }: { level: (typeof masteryLevels)[EmployeeSkill["mastery"]] }) {
+export const qualificationItemClass = "h-auto min-h-12 w-full items-start justify-start gap-4 rounded-full px-4 py-2 text-left text-base font-normal whitespace-normal text-(--dashboard-muted) aria-pressed:bg-(--dashboard-accent-soft) aria-pressed:text-(--dashboard-accent-soft-text) aria-pressed:hover:bg-(--dashboard-accent-soft) aria-pressed:hover:text-(--dashboard-accent-soft-text) dark:aria-pressed:hover:bg-(--dashboard-accent-soft)";
+
+const pill = "h-12 min-w-32 gap-2 rounded-full px-5 uppercase @lg:min-w-40";
+const outline = "border-current bg-transparent dark:border-current dark:bg-transparent";
+export const qualificationButtons = {
+  neutral: `${pill} ${outline} text-(--dashboard-muted) hover:bg-(--dashboard-hover) dark:hover:bg-(--dashboard-hover)`,
+  remove: `${pill} ${outline} text-(--dashboard-accent) hover:bg-(--dashboard-accent-soft) hover:text-(--dashboard-accent-soft-text) dark:hover:bg-(--dashboard-accent-soft)`,
+  primary: `${pill} bg-[#b51f24] text-white hover:bg-[#95191d]`,
+};
+
+export function LevelIndicator({ level, muted }: { level: (typeof masteryLevels)[EmployeeSkill["mastery"]]; muted?: boolean }) {
   return (
-    <span aria-hidden="true" className="mt-2.5 h-1 w-14 shrink-0 @lg:w-20" style={{ backgroundColor: level.track }}>
-      <span className="block h-full" style={{ width: level.width, backgroundColor: level.color }} />
+    <span aria-hidden="true" data-muted={muted || undefined} className="mt-2.5 h-1 w-14 shrink-0 data-muted:opacity-35 @lg:w-20" style={{ backgroundColor: muted ? "transparent" : level.track }}>
+      <span className="block h-full" style={{ width: muted ? "100%" : level.width, backgroundColor: muted ? "currentColor" : level.color }} />
     </span>
   );
 }

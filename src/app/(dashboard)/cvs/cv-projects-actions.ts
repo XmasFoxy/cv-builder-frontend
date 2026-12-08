@@ -19,10 +19,10 @@ const participation = {
   responsibilities: z.array(z.string()),
 };
 
+// Removing by catalog project ID in the original API can delete assignments on other CVs.
 const inputSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("add"), ...participation }),
   z.object({ action: z.literal("update"), ...participation }),
-  z.object({ action: z.literal("remove"), projectId }),
 ]);
 
 export type CvProjectChange = z.infer<typeof inputSchema>;
@@ -30,7 +30,6 @@ export type CvProjectChange = z.infer<typeof inputSchema>;
 const operations = {
   add: ["addCvProject", gql`mutation AddEmployeeCvProject($project: AddCvProjectInput!) { addCvProject(project: $project) { id } }`],
   update: ["updateCvProject", gql`mutation UpdateEmployeeCvProject($project: UpdateCvProjectInput!) { updateCvProject(project: $project) { id } }`],
-  remove: ["removeCvProject", gql`mutation RemoveEmployeeCvProject($project: RemoveCvProjectInput!) { removeCvProject(project: $project) { id } }`],
 } as const;
 
 const projectErrors = [

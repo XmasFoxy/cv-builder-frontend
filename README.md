@@ -34,3 +34,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Local avatar uploads
+
+The backend uses Cloudinary to store avatars. For a local session without a Cloudinary account, run the loopback storage provider from this checkout with Node 24.
+
+```powershell
+$env:LOCAL_AVATAR_SECRET = 'local-development-secret'
+$env:LOCAL_AVATAR_DIRECTORY = 'C:/path/outside/git/avatars'
+node scripts/local-avatar-storage.mjs
+```
+
+Set `CLOUDINARY_URL=cloudinary://cv-local:local-development-secret@cv-local?upload_prefix=http%3A%2F%2F127.0.0.1%3A3023` in the original backend's local environment before starting it. Use the same secret in both processes. If you set another `LOCAL_AVATAR_PORT`, use that port in `upload_prefix`. The provider and the backend must run on the same host. The storage directory must persist across restarts to keep existing avatar URLs working.

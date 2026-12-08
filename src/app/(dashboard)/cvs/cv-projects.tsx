@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input";
 
 import { CvProjectDialog, type ProjectIntent } from "./cv-project-dialog";
-import { filterCvProjects, readProjectsQuery, type CvProject, type ProjectOptions, type ProjectsQuery, type ProjectSort } from "./cv-projects-model";
+import { filterCvProjects, readProjectsQuery, writeProjectsQuery, type CvProject, type ProjectOptions, type ProjectsQuery, type ProjectSort } from "./cv-projects-model";
 import { CvProjectsTable } from "./cv-projects-table";
 
 export function CvProjects({ cvId, items, options, initialQuery }: {
@@ -39,12 +39,7 @@ export function CvProjects({ cvId, items, options, initialQuery }: {
 
   function changeQuery(next: ProjectsQuery, recordHistory = false) {
     const url = new URL(window.location.href);
-    if (next.search) url.searchParams.set("project_search", next.search);
-    else url.searchParams.delete("project_search");
-    if (next.sort === "end_date") url.searchParams.delete("project_sort");
-    else url.searchParams.set("project_sort", next.sort);
-    if (next.direction === "desc") url.searchParams.delete("project_order");
-    else url.searchParams.set("project_order", next.direction);
+    writeProjectsQuery(url.searchParams, next);
     if (recordHistory) window.history.pushState(null, "", url);
     else window.history.replaceState(null, "", url);
     setQuery(next);
@@ -88,10 +83,7 @@ export function CvProjects({ cvId, items, options, initialQuery }: {
         <CvProjectDialog cvId={cvId} intent={intent} roleOptions={options?.roles ?? []}
           returnFocus={() => returnFocus.current?.isConnected ? returnFocus.current : searchInput.current}
           onClose={() => setIntent(undefined)}
-          onSaved={(message) => {
-            setAnnouncement(message);
-            if (intent.action === "remove") returnFocus.current = null;
-          }} />
+          onSaved={setAnnouncement} />
       )}
       <p role="status" className="sr-only">{announcement}</p>
     </div>

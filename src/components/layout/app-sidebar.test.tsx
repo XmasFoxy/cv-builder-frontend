@@ -40,3 +40,28 @@ it("localizes sidebar links and the keyboard-accessible profile menu", async () 
   expect(await screen.findByRole("menuitem", { name: "Налаштування" })).toHaveAttribute("href", "/settings");
   expect(screen.getByRole("menuitem", { name: "Вийти" })).toHaveAttribute("form", "sidebar-logout");
 });
+
+it("uses the current employee name and keeps the profile menu identifiable when collapsed", async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<AppSidebar name="Ada Lovelace" />);
+  const trigger = screen.getByRole("button", { name: "Open profile menu for Ada Lovelace" });
+  expect(trigger).toHaveTextContent("Ada Lovelace");
+
+  rerender(<AppSidebar name="Ada Byron" />);
+  await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+  const collapsedTrigger = screen.getByRole("button", { name: "Open profile menu for Ada Byron" });
+  expect(collapsedTrigger).toHaveAttribute("title", "Ada Byron");
+  await user.click(collapsedTrigger);
+  expect(await screen.findByRole("menuitem", { name: "Profile" })).toHaveAttribute("href", "/profile");
+});
+
+it("uses the latest saved avatar on the profile menu button", () => {
+  const initialAvatar = "https://avatar.example.test/initial.png";
+  const updatedAvatar = "https://avatar.example.test/updated.png";
+  const { rerender } = render(<AppSidebar name="Ada Lovelace" avatar={initialAvatar} />);
+  const trigger = screen.getByRole("button", { name: "Open profile menu for Ada Lovelace" });
+  expect(trigger.querySelector("img")).toHaveAttribute("src", initialAvatar);
+
+  rerender(<AppSidebar name="Ada Lovelace" avatar={updatedAvatar} />);
+  expect(trigger.querySelector("img")).toHaveAttribute("src", updatedAvatar);
+});

@@ -38,7 +38,7 @@ async function ProjectsRoute({ params, searchParams }: RouteProps) {
 }
 
 async function ProjectsContent({ cvId, query, projectsQuery }: { cvId: string; query: CvsQuery; projectsQuery: ProjectsQuery }) {
-  const destination = cvProjectsHref(cvId, query);
+  const destination = cvProjectsHref(cvId, query, projectsQuery);
   const cv = await getCvProjects(cvId, destination);
   const options = cv ? await getCvProjectOptions(destination) : null;
   return (

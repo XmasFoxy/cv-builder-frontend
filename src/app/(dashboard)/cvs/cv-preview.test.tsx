@@ -76,6 +76,7 @@ it("uses participation dates, exact technology names and the latest end across a
   expect(within(ongoing).queryByText("Responsibilities")).not.toBeInTheDocument();
 
   const table = screen.getByRole("table", { name: "Professional skills" });
+  expect(table).toHaveAccessibleDescription(/full years.*cells stay blank.*Environment/);
   expect(within(table).queryByRole("rowheader", { name: "Languages" })).not.toBeInTheDocument();
   expect(within(within(table).getByRole("row", { name: /React/ })).getAllByRole("cell")
     .map((cell) => cell.textContent)).toEqual(["React", "4", "2026"]);

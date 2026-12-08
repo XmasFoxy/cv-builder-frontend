@@ -66,3 +66,13 @@ it.each([
   await expect(uploadEmployeeAvatar("17", avatarForm())).resolves.toBe(result);
   expect(refresh).not.toHaveBeenCalled();
 });
+
+it("rejects payloads above the GraphQL transport limit and files with spoofed signatures before fetching", async () => {
+  const form = new FormData();
+  form.set("avatar", new File([new Uint8Array(375_001)], "large.png", { type: "image/png" }));
+  await expect(uploadEmployeeAvatar("17", form)).resolves.toBe("tooLarge");
+
+  form.set("avatar", new File(["not an image"], "photo.jpg", { type: "image/jpeg" }));
+  await expect(uploadEmployeeAvatar("17", form)).resolves.toBe("invalidImage");
+  expect(fetchMock).not.toHaveBeenCalled();
+});

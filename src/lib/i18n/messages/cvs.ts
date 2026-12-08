@@ -1,6 +1,26 @@
 import type { MessageTranslations } from "../locales";
 
 export const cvMessages = {
+  "Removing this project is unavailable because it could also remove it from other CVs.": {
+    fr: "La suppression de ce projet est indisponible, car elle pourrait aussi le supprimer d’autres CV.",
+    de: "Dieses Projekt kann derzeit nicht entfernt werden, da es dadurch auch aus anderen Lebensläufen entfernt werden könnte.",
+    it: "La rimozione del progetto non è disponibile perché potrebbe rimuoverlo anche da altri CV.",
+    pl: "Usunięcie projektu jest niedostępne, ponieważ mogłoby go usunąć także z innych CV.",
+    pt: "A remoção do projeto está indisponível porque também poderia removê-lo de outros currículos.",
+    ru: "Удаление недоступно, поскольку оно может убрать этот проект и из других резюме.",
+    es: "No se puede eliminar el proyecto porque también podría desaparecer de otros CV.",
+    uk: "Видалення недоступне, оскільки цей проєкт може зникнути й з інших резюме.",
+  },
+  "Experience counts full years from the first matching project's start date. Last used is the latest end year, or the current year for ongoing projects. A skill's cells stay blank if no project in this CV lists it in Environment.": {
+    fr: "L’expérience correspond aux années complètes depuis le début du premier projet utilisant la compétence. La dernière utilisation est l’année de fin la plus récente, ou l’année en cours pour un projet actif. Les cellules restent vides si aucun projet de ce CV ne mentionne la compétence dans son environnement.",
+    de: "Die Erfahrung entspricht den vollen Jahren seit Beginn des ersten Projekts mit dieser Fähigkeit. Die letzte Verwendung ist das jüngste Endjahr oder bei laufenden Projekten das aktuelle Jahr. Die Felder bleiben leer, wenn die Fähigkeit in keiner Projektumgebung dieses Lebenslaufs steht.",
+    it: "L’esperienza conta gli anni interi dall’inizio del primo progetto che usa la competenza. L’ultimo utilizzo è l’anno di fine più recente o l’anno corrente per i progetti in corso. Le celle restano vuote se la competenza non è elencata nell’ambiente di alcun progetto di questo CV.",
+    pl: "Doświadczenie to pełne lata od rozpoczęcia pierwszego projektu z daną umiejętnością. Ostatnie użycie to najpóźniejszy rok zakończenia lub bieżący rok dla trwających projektów. Pola pozostają puste, jeśli żaden projekt w tym CV nie wymienia umiejętności w swoim środowisku.",
+    pt: "A experiência conta os anos completos desde o início do primeiro projeto que usa a competência. A última utilização é o ano de conclusão mais recente ou o ano atual para projetos em curso. Os campos ficam vazios se nenhum projeto deste currículo listar a competência no ambiente.",
+    ru: "Стаж считается полными годами с начала первого проекта, где использовался навык. Последнее использование — самый поздний год завершения или текущий год для продолжающихся проектов. Ячейки пусты, если навык не указан в окружении ни одного проекта этого резюме.",
+    es: "La experiencia cuenta los años completos desde el inicio del primer proyecto que usa la habilidad. El último uso es el año de finalización más reciente o el año actual en proyectos en curso. Las celdas quedan vacías si ningún proyecto del CV incluye la habilidad en su entorno.",
+    uk: "Досвід рахується повними роками від початку першого проєкту, де застосовувалася навичка. Останнє використання — найпізніший рік завершення або поточний рік для активних проєктів. Клітинки порожні, якщо навички немає в середовищі жодного проєкту цього резюме.",
+  },
   "Edit": {
     fr: "Modifier",
     de: "Bearbeiten",

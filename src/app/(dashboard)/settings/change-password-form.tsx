@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 
 import { useTranslation } from "@/components/providers/language-provider";
+import { ResetOnHide } from "@/components/reset-on-hide";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -26,9 +27,13 @@ const fields = [
 ] as const;
 
 export function ChangePasswordForm() {
+  return <ResetOnHide><PasswordForm /></ResetOnHide>;
+}
+
+function PasswordForm() {
   const t = useTranslation();
   const [values, setValues] = useState(emptyValues);
-  const [touched, setTouched] = useState<Partial<Record<PasswordFieldName, boolean>>>({});
+  const [interaction, setInteraction] = useState<Partial<Record<PasswordFieldName, "edited" | "validated">>>({});
   const [visible, setVisible] = useState<Partial<Record<PasswordFieldName, boolean>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<ChangePasswordResult | null>(null);
@@ -43,6 +48,7 @@ export function ChangePasswordForm() {
 
   function updateValue(name: PasswordFieldName, value: string) {
     setValues((current) => ({ ...current, [name]: value }));
+    setInteraction((current) => current[name] ? current : { ...current, [name]: "edited" });
     if (!fieldError || fieldError.field === name ||
         (result === "oldPasswordSameNewPassword" && name === "oldPassword") ||
         (result === "confirmPasswordMismatch" && name === "newPassword")) {
@@ -62,7 +68,7 @@ export function ChangePasswordForm() {
       setResult(nextResult);
       if (nextResult === "updated") {
         setValues(emptyValues);
-        setTouched({});
+        setInteraction({});
         setVisible({});
       }
     } catch {
@@ -80,7 +86,7 @@ export function ChangePasswordForm() {
 
       {fields.map(({ name, label, autoComplete }) => {
         const id = `settings-${name}`;
-        const error = fieldError?.field === name ? fieldError.message : touched[name] && errors[name]?.[0];
+        const error = fieldError?.field === name ? fieldError.message : interaction[name] === "validated" && errors[name]?.[0];
         const ToggleIcon = visible[name] ? EyeOff : Eye;
 
         return (
@@ -89,7 +95,7 @@ export function ChangePasswordForm() {
             <div className="relative">
               <Input id={id} name={name} type={visible[name] ? "text" : "password"} autoComplete={autoComplete}
                 value={values[name]} onChange={(event) => updateValue(name, event.target.value)}
-                onBlur={() => setTouched((current) => ({ ...current, [name]: true }))}
+                onBlur={() => setInteraction((current) => current[name] === "edited" ? { ...current, [name]: "validated" } : current)}
                 required disabled={submitting} placeholder={t(label)} aria-invalid={Boolean(error)}
                 aria-describedby={error ? `${id}-error` : undefined}
                 className="h-12 rounded-none border-(--dashboard-muted)/70 px-3 pr-14 text-base placeholder:text-(--dashboard-muted) hover:border-(--dashboard-text) md:text-base" />

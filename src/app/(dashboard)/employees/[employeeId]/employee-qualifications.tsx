@@ -5,7 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { RetryButton } from "@/components/layout/retry-button";
-import { groupSkills, LevelIndicator, masteryLevels } from "@/components/layout/skill-presentation";
+import { groupSkills, LevelIndicator, masteryLevels, qualificationButtons, qualificationItemClass } from "@/components/layout/skill-presentation";
 import { Button } from "@/components/ui/button";
 
 import type { QualificationKind } from "./qualification-actions";
@@ -61,9 +61,6 @@ export function EmployeeLanguages({ languages, ...props }: Surface & {
   );
 }
 
-const itemClass = "h-auto min-h-12 w-full items-start justify-start gap-4 px-4 py-2 text-left text-base font-normal whitespace-normal text-(--dashboard-muted) aria-pressed:bg-(--dashboard-accent-soft) aria-pressed:text-(--dashboard-accent-soft-text)";
-const toolClass = "h-11 gap-3 px-4 uppercase";
-
 function Qualifications({ kind, name, userId, groups, catalog, indicator, levels }: Surface & {
   kind: QualificationKind;
   groups: QualificationGroup[];
@@ -87,6 +84,7 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
   const standalone = name === undefined;
   const levelLabels = new Map(levels.map(({ value, label }) => [value, label]));
   const label = kind === "skill" ? "Skills" : "Languages";
+  const removeLabel = t(standalone && kind === "skill" ? "Delete" : "Remove");
 
   useEffect(() => {
     if (selecting) firstItem.current?.focus();
@@ -119,7 +117,7 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
                   const pressed = selectedNames.includes(item.name);
                   const contents = (
                     <>
-                      <LevelIndicator level={indicator[item.level]} />
+                      <LevelIndicator level={indicator[item.level]} muted={pressed} />
                       <span className="min-w-0 wrap-anywhere">
                         <span className="block">{item.name}</span>{" "}
                         <span className="block text-xs">{t(levelLabels.get(item.level) ?? item.level)}</span>
@@ -128,8 +126,8 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
                   );
                   return (
                     <li key={item.name} className="min-w-0">
-                      {!userId ? <div className={`flex ${itemClass}`}>{contents}</div> : selecting ? (
-                        <Button variant="ghost" aria-pressed={pressed} className={itemClass}
+                      {!userId ? <div className={`flex ${qualificationItemClass}`}>{contents}</div> : selecting ? (
+                        <Button variant="ghost" aria-pressed={pressed} className={qualificationItemClass}
                           ref={item === items[0] ? firstItem : undefined}
                           onClick={() => setSelected((prior) => pressed ? prior.filter((name) => name !== item.name) : [...prior, item.name])}>
                           {contents}
@@ -137,7 +135,7 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
                       ) : (
                         <QualificationDialog userId={userId} kind={kind} standalone={standalone} levels={levels}
                           intent={{ action: "update", ...item }}
-                          trigger={<Button variant="ghost" className={itemClass}>{contents}</Button>}
+                          trigger={<Button variant="ghost" className={qualificationItemClass}>{contents}</Button>}
                           onSaved={() => setAnnouncement(t("{name} updated", { name: item.name }))} />
                       )}
                     </li>
@@ -155,11 +153,13 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
         <div ref={toolbar} tabIndex={-1} className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 pt-4">
           {selecting ? (
             <>
-              <Button variant="ghost" className={toolClass} onClick={exitSelection}><LocalizedText message="Cancel" /></Button>
+              <Button variant="outline" className={qualificationButtons.neutral} onClick={exitSelection}><LocalizedText message="Cancel" /></Button>
               <QualificationDialog userId={userId} kind={kind} standalone={standalone} levels={levels}
                 intent={{ action: "remove", names: selectedNames }}
-                trigger={<Button variant="ghost" disabled={selectedNames.length === 0} className={`${toolClass} text-(--dashboard-accent)`}>
-                  <Trash2 aria-hidden="true" /> {t(standalone && kind === "skill" ? "Delete" : "Remove")} ({selectedNames.length})
+                trigger={<Button disabled={selectedNames.length === 0} className={qualificationButtons.primary}
+                  aria-label={`${removeLabel} (${selectedNames.length})`}>
+                  {removeLabel}
+                  <span aria-hidden="true" className="inline-flex min-w-4 items-center justify-center rounded-full bg-white px-1 text-xs text-[#b51f24]">{selectedNames.length}</span>
                 </Button>}
                 onSaved={() => {
                   setAnnouncement(t(`{count} ${kind}${selectedNames.length === 1 ? "" : "s"} removed`, { count: selectedNames.length }));
@@ -171,12 +171,12 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
               {options && (
                 <QualificationDialog userId={userId} kind={kind} standalone={standalone} levels={levels}
                   intent={{ action: "add", options }}
-                  trigger={<Button variant="ghost" className={`${toolClass} text-(--dashboard-muted)`}>
+                  trigger={<Button variant="outline" className={qualificationButtons.neutral}>
                     <Plus aria-hidden="true" /> {t(`Add ${kind}`)}
                   </Button>}
                   onSaved={() => setAnnouncement(t(kind === "skill" ? "Skill added" : "Language added"))} />
               )}
-              <Button ref={removeButton} variant="ghost" disabled={items.length === 0} className={`${toolClass} text-(--dashboard-accent)`}
+              <Button ref={removeButton} variant="outline" disabled={items.length === 0} className={qualificationButtons.remove}
                 onClick={() => { setSelecting(true); setAnnouncement(t(`Select ${kind}s to remove`)); }}>
                 <Trash2 aria-hidden="true" /> {t(`Remove ${kind}s`)}
               </Button>

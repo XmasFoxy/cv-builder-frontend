@@ -38,6 +38,15 @@ export function readProjectsQuery(params: SearchParams): ProjectsQuery {
   };
 }
 
+export function writeProjectsQuery(params: URLSearchParams, { search, sort, direction }: ProjectsQuery) {
+  if (search) params.set("project_search", search);
+  else params.delete("project_search");
+  if (sort === "end_date") params.delete("project_sort");
+  else params.set("project_sort", sort);
+  if (direction === "desc") params.delete("project_order");
+  else params.set("project_order", direction);
+}
+
 export function filterCvProjects(projects: CvProject[], { search, sort, direction }: ProjectsQuery) {
   const term = search.trim().toLowerCase();
   const value = (item: CvProject) => sort === "name" ? item.project.name : item[sort] ?? "9999-12-31";

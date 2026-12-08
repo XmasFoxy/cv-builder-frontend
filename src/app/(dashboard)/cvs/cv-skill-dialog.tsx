@@ -1,5 +1,7 @@
 "use client";
 
+import { qualificationButtons } from "@/components/layout/skill-presentation";
+
 import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 
@@ -132,9 +134,9 @@ export function CvSkillDialog({ cvId, intent, trigger, onSaved }: {
             </div>
           )}
           {message && <p role="alert" className="text-sm text-destructive">{t(message)}</p>}
-          <DialogFooter className="flex-row justify-end">
-            <DialogClose render={<Button variant="outline" disabled={pending} className="uppercase" />}><LocalizedText message="Cancel" /></DialogClose>
-            <Button type="submit" disabled={!change || pending} className="bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
+          <DialogFooter className="m-0 flex-row flex-wrap justify-end gap-4 rounded-none border-0 bg-transparent p-0 pt-2">
+            <DialogClose render={<Button variant="outline" disabled={pending} className={qualificationButtons.neutral} />}><LocalizedText message="Cancel" /></DialogClose>
+            <Button type="submit" disabled={!change || pending} className={qualificationButtons.primary}>
               {t(pending ? pendingActions[action] : actions[action])}
             </Button>
           </DialogFooter>

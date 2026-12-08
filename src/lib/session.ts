@@ -7,7 +7,7 @@ import type { CvDetailsDestination, CvsDestination } from "@/app/(dashboard)/cvs
 import type { EmployeeProfileDestination } from "@/app/(dashboard)/employees/employees-url";
 import { createApolloClient } from "@/lib/apollo-client";
 import { accessCookie, refreshCookie, writeSession, type SessionTokens } from "@/lib/session-cookies";
-import { loginHref, settingsPath, verificationPath } from "@/lib/sign-in-destination";
+import { dashboardPaths, loginHref, profileVerificationPath, verificationPath } from "@/lib/sign-in-destination";
 
 // The backend has no session query. Its protected languages field runs the access guard.
 const VERIFY_ACCESS = gql`
@@ -27,9 +27,8 @@ const UPDATE_TOKEN = gql`
   }
 `;
 
-export const dashboardPaths = ["/employees", "/skills", "/languages", "/cvs", "/profile", settingsPath] as const;
 type DashboardPath = (typeof dashboardPaths)[number];
-type ProtectedPath = DashboardPath | typeof verificationPath;
+type ProtectedPath = DashboardPath | typeof verificationPath | typeof profileVerificationPath;
 type SessionDestination = ProtectedPath | `/employees?${string}` | EmployeeProfileDestination | CvsDestination | CvDetailsDestination;
 
 export function authenticatedRequest(token: string, timeout = 8000) {

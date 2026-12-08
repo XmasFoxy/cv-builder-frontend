@@ -50,8 +50,10 @@ it("filters only assigned projects by name and domain and sorts with URL state",
   const user = userEvent.setup();
   render(view());
   const table = within(screen.getByRole("table", { name: "CV projects" }));
-  expect(table.getByRole("columnheader", { name: /responsibilities/i })).toBeVisible();
-  expect(table.getByText("Review changes")).toBeVisible();
+  expect(table.getAllByRole("columnheader")).toHaveLength(5);
+  const descriptions = table.getAllByRole("cell", { name: "Production service" });
+  expect(descriptions.map((cell) => cell.getAttribute("colspan"))).toEqual(["5", "5"]);
+  expect(table.getByRole("list", { name: "Responsibilities" })).toHaveTextContent("Review changes");
   expect(table.queryByText("Unassigned")).not.toBeInTheDocument();
 
   const search = screen.getByRole("searchbox");
@@ -95,12 +97,17 @@ it("prefills catalog fields, validates dates and roles, and preserves the form o
   const add = dialog.getByRole("button", { name: "Add" });
   expect(add).toBeDisabled();
   await user.selectOptions(select, studio.id);
-  expect(dialog.getByLabelText("Domain")).toBeDisabled();
-  expect(dialog.getByLabelText("Domain")).toHaveValue("Entertainment");
-  expect(dialog.getByLabelText("Description")).toBeDisabled();
-  expect(dialog.getByLabelText("Description")).toHaveValue("Production service");
-  expect(dialog.getByLabelText("Environment")).toBeDisabled();
-  expect(dialog.getByLabelText("Environment")).toHaveValue("React, PostgreSQL");
+  for (const [name, value] of [["Domain", "Entertainment"], ["Description", "Production service"]]) {
+    const field = dialog.getByRole("group", { name });
+    expect(field).toHaveAttribute("aria-disabled", "true");
+    expect(field).toHaveTextContent(value);
+    expect(dialog.queryByRole("textbox", { name })).not.toBeInTheDocument();
+    await user.click(field);
+    expect(field).not.toHaveFocus();
+  }
+  const environment = within(dialog.getByRole("group", { name: "Environment" }));
+  expect(environment.getByRole("list").parentElement).toBeDisabled();
+  expect(environment.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["React", "PostgreSQL"]);
   const start = dialog.getByLabelText("Start Date");
   const end = dialog.getByLabelText("End Date");
   expect(start).toHaveValue("2024-01-01");
@@ -179,10 +186,10 @@ it("replaces both date defaults when switching projects and saves the selected c
   });
 });
 
-it("updates a legacy assignment, links server validation to the field and confirms removal", async () => {
+it("updates a legacy assignment and prevents deletion with the original API", async () => {
   const user = userEvent.setup();
-  vi.mocked(changeCvProject).mockResolvedValueOnce("projectRoleUnavailable").mockResolvedValueOnce("saved").mockResolvedValueOnce("saved");
-  const { rerender } = render(view([first]));
+  vi.mocked(changeCvProject).mockResolvedValueOnce("projectRoleUnavailable").mockResolvedValueOnce("saved");
+  render(view([first]));
   const trigger = screen.getByRole("button", { name: "Actions for Media Studio" });
   trigger.focus();
   await user.keyboard("{Enter}");
@@ -211,20 +218,12 @@ it("updates a legacy assignment, links server validation to the field and confir
 
   await user.keyboard("{Enter}");
   await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
-  let remove = within(screen.getByRole("dialog", { name: "Remove project" }));
-  expect(remove.getByText("Are you sure you want to remove project Media Studio?")).toBeVisible();
-  await user.click(remove.getByRole("button", { name: "Cancel" }));
+  const remove = within(screen.getByRole("dialog", { name: "Remove project" }));
+  expect(remove.getByText(/could also remove it from other CVs/)).toBeVisible();
+  expect(remove.queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
+  await user.click(remove.getByRole("button", { name: "Close" }));
   await waitFor(() => expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull());
   await waitFor(() => expect(trigger).toHaveFocus());
   expect(changeCvProject).toHaveBeenCalledTimes(2);
-
-  await user.keyboard("{Enter}");
-  await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
-  remove = within(screen.getByRole("dialog", { name: "Remove project" }));
-  await user.click(remove.getByRole("button", { name: "Confirm" }));
-  expect(changeCvProject).toHaveBeenLastCalledWith("7", { action: "remove", projectId: "10" });
-  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-  rerender(view([]));
-  expect(screen.getByText("No projects added yet")).toBeVisible();
-  await waitFor(() => expect(screen.getByRole("searchbox")).toHaveFocus());
+  expect(screen.getByText("Review changes")).toBeVisible();
 });

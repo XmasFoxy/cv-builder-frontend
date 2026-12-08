@@ -2,25 +2,16 @@
 
 import { LocalizedText } from "@/components/providers/language-provider";
 import { useState } from "react";
-import { CombinedGraphQLErrors } from "@apollo/client/errors";
-import { useMutation } from "@apollo/client/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { AuthField } from "@/components/auth/auth-field";
 import { AuthActions, AuthLayout } from "@/components/auth/auth-layout";
-import {
-  FORGOT_PASSWORD_MUTATION,
-  type ForgotPasswordResponse,
-  type ForgotPasswordVariables,
-} from "@/graphql/auth";
 import { forgotPasswordSchema, type ForgotPasswordFormValues } from "@/lib/validations/auth";
+import { requestPasswordReset } from "./actions";
 
 export default function ForgotPasswordPage() {
   const [status, setStatus] = useState<"idle" | "complete" | "error">("idle");
-  const [requestReset] = useMutation<ForgotPasswordResponse, ForgotPasswordVariables>(
-    FORGOT_PASSWORD_MUTATION,
-  );
   const { register, handleSubmit, formState: { errors, isSubmitting } } =
     useForm<ForgotPasswordFormValues>({
       resolver: zodResolver(forgotPasswordSchema),
@@ -30,15 +21,8 @@ export default function ForgotPasswordPage() {
 
   async function onSubmit(auth: ForgotPasswordFormValues) {
     setStatus("idle");
-    try {
-      await requestReset({ variables: { auth } });
-      setStatus("complete");
-    } catch (error) {
-      // The backend uses this error for both an unknown email and a delivery failure.
-      const undisclosed = CombinedGraphQLErrors.is(error) &&
-        error.errors.some(({ message }) => message === "failedToSendEmail");
-      setStatus(undisclosed ? "complete" : "error");
-    }
+    const result = await requestPasswordReset(auth).catch(() => "unavailable" as const);
+    setStatus(result === "complete" ? "complete" : "error");
   }
 
   return (
