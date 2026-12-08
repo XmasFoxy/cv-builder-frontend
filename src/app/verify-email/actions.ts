@@ -1,9 +1,11 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { headers } from "next/headers";
 
 import { SEND_VERIFICATION_MUTATION, VERIFY_MAIL_MUTATION } from "@/graphql/auth";
 import { createApolloClient } from "@/lib/apollo-client";
+import { readViewer } from "@/lib/current-employee";
 import { authenticatedRequest, isRejected, withMutationSession } from "@/lib/session";
 
 type VerificationResult = "success" | "invalid" | "expired" | "unavailable";
@@ -31,25 +33,29 @@ export async function verifyEmail(otp: string): Promise<VerificationResult | "si
   try {
     const result = await withMutationSession((token) => confirmWithToken(otp, token));
     if (result === "expired") return "sign-in";
+    if (result === "success") refresh();
     return result === "code-expired" ? "expired" : result;
   } catch {
     return "unavailable";
   }
 }
 
-export async function sendVerificationEmail(email: string): Promise<SendResult> {
-  if (typeof email !== "string" || !email) return "unavailable";
-
+export async function sendVerificationEmail(): Promise<SendResult> {
   try {
     const origin = (await headers()).get("origin");
     if (!origin) return "unavailable";
+    const url = new URL(origin);
+    if (!["http:", "https:"].includes(url.protocol) || url.origin !== origin) return "unavailable";
 
     return await withMutationSession(async (token): Promise<SendResult> => {
       const request = authenticatedRequest(token, 20_000);
       try {
+        const viewer = await readViewer(token);
+        if (!viewer?.email) return "unavailable";
+        if (viewer.is_verified) return "already-verified";
         const { data } = await createApolloClient().mutate<{ sendVerification: null }, { email: string }>({
           mutation: SEND_VERIFICATION_MUTATION,
-          variables: { email },
+          variables: { email: viewer.email },
           ...request,
           context: { ...request.context, headers: { ...request.context.headers, origin } },
         });

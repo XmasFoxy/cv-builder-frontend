@@ -70,7 +70,10 @@ export function CvPreviewDocument({ cv, action }: { cv: CvPreviewDocumentData; a
       {cv.skillGroups.length > 0 && (
         <section className="cv-preview-section">
           <h3 id="cv-professional-skills"><LocalizedText message="Professional skills" /></h3>
-          <Table aria-labelledby="cv-professional-skills" className="cv-preview-skills">
+          <p id="cv-skill-calculation" className="cv-preview-skill-explanation">
+            <LocalizedText message="Experience counts full years from the first matching project's start date. Last used is the latest end year, or the current year for ongoing projects. A skill's cells stay blank if no project in this CV lists it in Environment." />
+          </p>
+          <Table aria-labelledby="cv-professional-skills" aria-describedby="cv-skill-calculation" className="cv-preview-skills">
             <TableHeader>
               <TableRow>
                 <TableHead scope="col"><LocalizedText message="Skills category" /></TableHead>
@@ -145,6 +148,7 @@ const previewStyles = `
   .cv-preview-responsibilities { padding-left: 1.25em; list-style: disc; }
   .cv-preview-section { margin-top: 3rem; }
   .cv-preview-section > h3 { margin-bottom: 2rem; }
+  .cv-preview .cv-preview-skill-explanation { margin-bottom: 1rem; font-size: .875em; opacity: .85; }
   .cv-preview-section > .cv-preview-columns + .cv-preview-columns { margin-top: 2rem; }
   .cv-preview-project-name, .cv-preview-skills th[scope="rowgroup"] { color: var(--cv-accent); }
   .cv-preview-skills { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .875em; }
@@ -155,7 +159,7 @@ const previewStyles = `
   .cv-preview-skills th[scope="col"]:nth-child(4) { width: 15%; }
   .cv-preview-skills :is(td, th):nth-last-child(-n+2) { text-align: center; }
   .cv-preview-skills tbody tr { border: 0; }
-  .cv-preview-skills tbody { border-bottom: 1px solid #aaa; }
+  .cv-preview-skills tbody { border-bottom: 1px solid var(--cv-divider, #aaa); }
   @container (max-width: 30rem) {
     .cv-preview-columns { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .cv-preview-columns > :first-child { padding: 0; }
@@ -167,6 +171,7 @@ const previewStyles = `
     .cv-preview-header { margin-bottom: 12pt; }
     .cv-preview-section { margin-top: 23pt; }
     .cv-preview-section > h3 { margin-bottom: 9pt; }
+    .cv-preview-skill-explanation { display: none; }
     .cv-preview-section > .cv-preview-columns { break-inside: avoid; }
     .cv-preview :is(h2, h3, h4) { break-after: avoid; }
     .cv-preview-skills tr { break-inside: avoid; }

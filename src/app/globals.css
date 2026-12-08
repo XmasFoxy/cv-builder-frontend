@@ -165,6 +165,51 @@
   --ring: var(--dashboard-muted);
 }
 
+@media screen {
+  .dashboard:has(.cv-preview) {
+    @variant dark {
+      --dashboard-background: #2c2c2c;
+    }
+  }
+
+  .dashboard .cv-preview {
+    background-color: var(--dashboard-background);
+
+    @variant dark {
+      --cv-accent: #ff8589;
+      --cv-divider: #777;
+      --dashboard-hover: #414141;
+      color: #f4f4f5;
+      color-scheme: dark;
+    }
+  }
+}
+
+[data-cv-project-dialog] {
+  --cv-catalog-background: #e3e3e6;
+  --cv-catalog-text: #515155;
+  --cv-catalog-border: #a0a0a4;
+
+  @variant dark {
+    --cv-catalog-background: #47484c;
+    --cv-catalog-text: #dfdfe1;
+    --cv-catalog-border: #86868e;
+  }
+}
+
+[data-cv-project-dialog] [data-catalog-field] {
+  pointer-events: auto;
+  cursor: not-allowed;
+  opacity: 1;
+  background-color: var(--cv-catalog-background);
+  border-color: var(--cv-catalog-border);
+  color: var(--cv-catalog-text);
+}
+
+[data-cv-project-dialog] [data-slot="native-select-wrapper"]:has(select[data-catalog-field]) {
+  opacity: 1;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

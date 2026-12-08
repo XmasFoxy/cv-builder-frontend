@@ -121,6 +121,16 @@ export const commonMessages = {
     es: "Perfil",
     uk: "Профіль",
   },
+  "Open profile menu for {name}": {
+    fr: "Ouvrir le menu du profil de {name}",
+    de: "Profilmenü für {name} öffnen",
+    it: "Apri il menu del profilo di {name}",
+    pl: "Otwórz menu profilu użytkownika {name}",
+    pt: "Abrir o menu do perfil de {name}",
+    ru: "Открыть меню профиля {name}",
+    es: "Abrir el menú del perfil de {name}",
+    uk: "Відкрити меню профілю {name}",
+  },
   "My Profile": {
     fr: "Mon profil",
     de: "Mein Profil",

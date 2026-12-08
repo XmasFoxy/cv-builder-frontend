@@ -35,10 +35,12 @@ const navigation = [
   },
 ];
 
-export function AppSidebar() {
+export function AppSidebar({ name }: { name?: string } = {}) {
   const t = useTranslation();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const profileLabel = name || t("My Profile");
+  const menuLabel = name ? t("Open profile menu for {name}", { name }) : t("My profile");
   const qualificationPage = pathname === "/skills" || pathname === "/languages";
 
   return (
@@ -111,12 +113,12 @@ export function AppSidebar() {
 
       <div className="mt-auto shrink-0 px-4 pb-7">
         <DropdownMenu>
-          <DropdownMenuTrigger type="button" aria-label={t("My profile")}
+          <DropdownMenuTrigger type="button" aria-label={menuLabel} title={collapsed ? profileLabel : undefined}
             className="flex w-full cursor-pointer items-center gap-3 rounded-md text-left hover:bg-(--dashboard-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--dashboard-muted)">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#cf3033] text-white">
-              <UserRound aria-hidden="true" className="size-5" />
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#cf3033] font-medium text-white" aria-hidden="true">
+              {name ? Array.from(name)[0].toUpperCase() : <UserRound className="size-5" />}
             </span>
-            {!collapsed && <span className="truncate text-base text-(--dashboard-profile)">{t("My Profile")}</span>}
+            {!collapsed && <span className="truncate text-base text-(--dashboard-profile)">{profileLabel}</span>}
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-48 [font-family:var(--font-geist-sans),sans-serif]">
             <DropdownMenuItem nativeButton={false} render={<Link href="/profile" prefetch={false} />}

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Activity } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { changePassword } from "./change-password-action";
@@ -24,9 +25,11 @@ function fillForm(confirmation = newValue) {
 
 const changeButton = () => screen.getByRole("button", { name: "CHANGE" });
 
+let renderedForm: ReturnType<typeof render>;
+
 beforeEach(() => {
   vi.resetAllMocks();
-  render(<ChangePasswordForm />);
+  renderedForm = render(<Activity mode="visible"><ChangePasswordForm /></Activity>);
 });
 
 it("masks all fields and toggles each one independently by keyboard", async () => {
@@ -52,15 +55,15 @@ it("masks all fields and toggles each one independently by keyboard", async () =
 it("requires all three fields and only allows a valid replacement password", () => {
   const [current, replacement, confirmation] = getFields();
   expect(changeButton()).toBeDisabled();
-  for (const field of getFields()) fireEvent.blur(field);
-  expect(screen.getAllByRole("alert")).toHaveLength(3);
 
   fireEvent.change(current, { target: { value: currentValue } });
   fireEvent.change(replacement, { target: { value: currentValue } });
+  fireEvent.blur(replacement);
   expect(replacement).toHaveAccessibleDescription("Use at least 6 characters.");
   expect(changeButton()).toBeDisabled();
 
   fillForm(`${newValue}a`);
+  fireEvent.blur(confirmation);
   expect(confirmation).toHaveAccessibleDescription("Passwords do not match.");
   expect(changeButton()).toBeDisabled();
 
@@ -71,6 +74,39 @@ it("requires all three fields and only allows a valid replacement password", () 
   expect(replacement).toHaveAccessibleDescription("Choose a password different from your current password.");
   expect(changeButton()).toBeDisabled();
   expect(changePassword).not.toHaveBeenCalled();
+});
+
+it("shows a required error only after editing an empty field", async () => {
+  const user = userEvent.setup();
+  for (const field of getFields()) {
+    await user.click(field);
+    await user.tab();
+  }
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(changeButton()).toBeDisabled();
+
+  const [current] = getFields();
+  await user.type(current, "temporary");
+  await user.clear(current);
+  await user.tab();
+
+  expect(current).toBeRequired();
+  expect(current).toHaveAccessibleDescription("Password is required.");
+});
+
+it("clears validation and remasks the fields on return to Settings", () => {
+  const [, replacement] = getFields();
+  fireEvent.change(replacement, { target: { value: "short" } });
+  fireEvent.blur(replacement);
+  fireEvent.click(screen.getByRole("button", { name: "Show new password" }));
+  expect(replacement).toHaveAccessibleDescription("Use at least 6 characters.");
+  expect(replacement).toHaveAttribute("type", "text");
+
+  renderedForm.rerender(<Activity mode="hidden"><ChangePasswordForm /></Activity>);
+  renderedForm.rerender(<Activity mode="visible"><ChangePasswordForm /></Activity>);
+
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(getFields().every(({ value, type }) => value === "" && type === "password")).toBe(true);
 });
 
 it("describes an incorrect current password inline and retains the form values", async () => {

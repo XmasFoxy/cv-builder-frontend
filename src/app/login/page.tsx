@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthField } from "@/components/auth/auth-field";
 import { AuthActions, AuthLayout } from "@/components/auth/auth-layout";
 import { LocalizedText } from "@/components/providers/language-provider";
+import { ResetOnHide } from "@/components/reset-on-hide";
 import { afterSignIn } from "@/lib/sign-in-destination";
 
 import {
@@ -17,6 +18,10 @@ import {
 import { signIn } from "./actions";
 
 export default function LoginPage() {
+  return <ResetOnHide><LoginForm /></ResetOnHide>;
+}
+
+function LoginForm() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -61,7 +66,7 @@ export default function LoginPage() {
         id="email"
         label="Email"
         type="email"
-        autoComplete="email"
+        autoComplete="username"
         registration={register("email", {
           onChange: () => setServerError(null),
         })}

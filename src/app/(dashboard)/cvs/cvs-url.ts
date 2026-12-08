@@ -1,3 +1,5 @@
+import { writeProjectsQuery, type ProjectsQuery } from "./cv-projects-model";
+
 type SearchParam = string | string[] | undefined;
 
 export type CvsQuery = {
@@ -26,8 +28,10 @@ export function cvSkillsHref(cvId: string, query: CvsQuery): CvDetailsDestinatio
   return `/cvs/${cvId}/skills${cvsHref(query).slice("/cvs".length)}`;
 }
 
-export function cvProjectsHref(cvId: string, query: CvsQuery): CvDetailsDestination {
-  return `/cvs/${cvId}/projects${cvsHref(query).slice("/cvs".length)}`;
+export function cvProjectsHref(cvId: string, query: CvsQuery, projectsQuery?: ProjectsQuery): CvDetailsDestination {
+  const params = new URLSearchParams(cvsHref(query).slice("/cvs".length));
+  if (projectsQuery) writeProjectsQuery(params, projectsQuery);
+  return `/cvs/${cvId}/projects${params.size ? `?${params}` : ""}`;
 }
 
 export function cvPreviewHref(cvId: string, query: CvsQuery): CvDetailsDestination {

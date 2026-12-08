@@ -8,9 +8,9 @@ export const masteryLevels = {
   Expert: { width: "100%", color: "#bf3639", track: "#efc3c4" },
 } satisfies Record<EmployeeSkill["mastery"], { width: string; color: string; track: string }>;
 
-export function LevelIndicator({ level }: { level: (typeof masteryLevels)[EmployeeSkill["mastery"]] }) {
+export function LevelIndicator({ level, muted }: { level: (typeof masteryLevels)[EmployeeSkill["mastery"]]; muted?: boolean }) {
   return (
-    <span aria-hidden="true" className="mt-2.5 h-1 w-14 shrink-0 @lg:w-20" style={{ backgroundColor: level.track }}>
+    <span aria-hidden="true" data-muted={muted || undefined} className="mt-2.5 h-1 w-14 shrink-0 data-muted:opacity-35 @lg:w-20" style={{ backgroundColor: level.track }}>
       <span className="block h-full" style={{ width: level.width, backgroundColor: level.color }} />
     </span>
   );

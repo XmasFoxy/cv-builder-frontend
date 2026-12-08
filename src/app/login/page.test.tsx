@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Activity } from "react";
 
 import { signIn } from "./actions";
 import LoginPage from "./page";
@@ -98,4 +99,26 @@ describe("LoginPage", () => {
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith(expected));
   });
+});
+
+it("opens a fresh form after an auth tab switch and still validates deliberate input", async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(<Activity mode="visible"><LoginPage /></Activity>);
+  const email = screen.getByRole("textbox", { name: "Email" });
+  await user.click(email);
+  await user.tab();
+  expect(await screen.findByText("Email is required")).toBeInTheDocument();
+  await user.type(screen.getByLabelText("Password"), credentials.password);
+
+  rerender(<Activity mode="hidden"><LoginPage /></Activity>);
+  rerender(<Activity mode="visible"><LoginPage /></Activity>);
+
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("");
+  expect(screen.getByLabelText("Password")).toHaveValue("");
+  expect(screen.getByRole("button", { name: "SIGN IN" })).toBeDisabled();
+
+  await user.type(screen.getByRole("textbox", { name: "Email" }), "invalid");
+  await user.tab();
+  expect(await screen.findByText("Enter a valid email address")).toBeInTheDocument();
 });

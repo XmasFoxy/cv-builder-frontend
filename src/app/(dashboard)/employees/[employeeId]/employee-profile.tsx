@@ -1,6 +1,7 @@
 "use client";
 
 import { LocalizedText, useLocale, useTranslation } from "@/components/providers/language-provider";
+import { CircleCheck } from "lucide-react";
 import { RetryButton } from "@/components/layout/retry-button";
 import { EmployeeAvatar } from "../employee-avatar";
 import { EmployeeAvatarUpload } from "./employee-avatar-upload";
@@ -52,6 +53,12 @@ export function EmployeeProfileDetails({ employee, name, options, isEmployeeOwne
         )}
         <h1 className="mt-7 text-2xl font-medium wrap-anywhere">{name}</h1>
         <p className="mt-1 text-(--dashboard-muted) wrap-anywhere">{email}</p>
+        {isEmployeeOwner && employee.is_verified && (
+          <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-green-800 dark:text-green-300">
+            <CircleCheck aria-hidden="true" className="size-4" />
+            <LocalizedText message="Email verified" />
+          </p>
+        )}
         <p className="mt-1">
           {hasMembershipDate ? (
             <>{memberSincePrefix}<time dateTime={memberSince.toISOString()}>{dateFormat.format(memberSince)}</time>{memberSinceSuffix}</>
@@ -72,7 +79,7 @@ export function EmployeeProfileDetails({ employee, name, options, isEmployeeOwne
       )}
       {!options && canVerifyEmail && (
         <div className="mt-8 flex justify-end">
-          <SendVerificationButton email={email} />
+          <SendVerificationButton />
         </div>
       )}
       {options === null && (

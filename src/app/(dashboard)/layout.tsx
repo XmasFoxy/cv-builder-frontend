@@ -1,8 +1,18 @@
 
-import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import { Suspense, type ReactNode } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { readViewer } from "@/lib/current-employee";
+import { accessCookie } from "@/lib/session-cookies";
 
 export const instant = false;
+
+async function CurrentEmployeeSidebar() {
+  const token = (await cookies()).get(accessCookie)?.value;
+  const viewer = token ? await readViewer(token).catch(() => null) : null;
+  const name = [viewer?.first_name?.trim(), viewer?.last_name?.trim()].filter(Boolean).join(" ");
+  return <AppSidebar name={name} />;
+}
 
 export default function DashboardLayout({
   children,
@@ -11,7 +21,9 @@ export default function DashboardLayout({
 }) {
   return (
     <div className="dashboard flex h-dvh overflow-hidden bg-(--dashboard-background) text-(--dashboard-text)">
-      <AppSidebar />
+      <Suspense fallback={<AppSidebar />}>
+        <CurrentEmployeeSidebar />
+      </Suspense>
 
       <main
         tabIndex={0}

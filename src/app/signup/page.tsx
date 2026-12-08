@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthField } from "@/components/auth/auth-field";
 import { AuthActions, AuthLayout } from "@/components/auth/auth-layout";
 import { LocalizedText } from "@/components/providers/language-provider";
+import { ResetOnHide } from "@/components/reset-on-hide";
 
 import {
   signupSchema,
@@ -17,16 +18,22 @@ import {
 import { registerAccount } from "./actions";
 
 export default function SignupPage() {
+  return <ResetOnHide><SignupForm /></ResetOnHide>;
+}
+
+function SignupForm() {
   const router = useRouter();
   const [serverError, setServerError] = useState("");
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    getFieldState,
+    trigger,
+    formState: { errors, isSubmitting, isSubmitted },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: {
       email: "",
       password: "",
@@ -57,7 +64,7 @@ export default function SignupPage() {
       onSubmit={handleSubmit(onSubmit)}
     >
       <AuthField
-        id="email"
+        id="signup-email"
         label="Email"
         type="email"
         autoComplete="email"
@@ -66,16 +73,22 @@ export default function SignupPage() {
       />
 
       <AuthField
-        id="password"
+        id="signup-password"
         label="Password"
         type="password"
         autoComplete="new-password"
-        registration={register("password")}
+        registration={register("password", {
+          onChange: () => {
+            if (getFieldState("confirmPassword").isTouched || isSubmitted) {
+              void trigger("confirmPassword");
+            }
+          },
+        })}
         error={errors.password?.message}
       />
 
       <AuthField
-        id="confirm-password"
+        id="signup-confirm-password"
         label="Confirm Password"
         type="password"
         autoComplete="new-password"

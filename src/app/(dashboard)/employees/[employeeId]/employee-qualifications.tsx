@@ -61,8 +61,9 @@ export function EmployeeLanguages({ languages, ...props }: Surface & {
   );
 }
 
-const itemClass = "h-auto min-h-12 w-full items-start justify-start gap-4 px-4 py-2 text-left text-base font-normal whitespace-normal text-(--dashboard-muted) aria-pressed:bg-(--dashboard-accent-soft) aria-pressed:text-(--dashboard-accent-soft-text)";
+const itemClass = "h-auto min-h-12 w-full items-start justify-start gap-4 rounded-full px-4 py-2 text-left text-base font-normal whitespace-normal text-(--dashboard-muted) aria-pressed:bg-(--dashboard-accent-soft) aria-pressed:text-(--dashboard-accent-soft-text)";
 const toolClass = "h-11 gap-3 px-4 uppercase";
+const selectionAction = "h-12 min-w-32 rounded-full px-5 uppercase @lg:min-w-40";
 
 function Qualifications({ kind, name, userId, groups, catalog, indicator, levels }: Surface & {
   kind: QualificationKind;
@@ -87,6 +88,7 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
   const standalone = name === undefined;
   const levelLabels = new Map(levels.map(({ value, label }) => [value, label]));
   const label = kind === "skill" ? "Skills" : "Languages";
+  const removeLabel = t(standalone && kind === "skill" ? "Delete" : "Remove");
 
   useEffect(() => {
     if (selecting) firstItem.current?.focus();
@@ -119,7 +121,7 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
                   const pressed = selectedNames.includes(item.name);
                   const contents = (
                     <>
-                      <LevelIndicator level={indicator[item.level]} />
+                      <LevelIndicator level={pressed ? { width: "100%", color: "currentColor", track: "transparent" } : indicator[item.level]} muted={pressed} />
                       <span className="min-w-0 wrap-anywhere">
                         <span className="block">{item.name}</span>{" "}
                         <span className="block text-xs">{t(levelLabels.get(item.level) ?? item.level)}</span>
@@ -155,11 +157,13 @@ function Qualifications({ kind, name, userId, groups, catalog, indicator, levels
         <div ref={toolbar} tabIndex={-1} className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 pt-4">
           {selecting ? (
             <>
-              <Button variant="ghost" className={toolClass} onClick={exitSelection}><LocalizedText message="Cancel" /></Button>
+              <Button variant="outline" className={`${selectionAction} border-current bg-transparent text-(--dashboard-muted) dark:border-current dark:bg-transparent`} onClick={exitSelection}><LocalizedText message="Cancel" /></Button>
               <QualificationDialog userId={userId} kind={kind} standalone={standalone} levels={levels}
                 intent={{ action: "remove", names: selectedNames }}
-                trigger={<Button variant="ghost" disabled={selectedNames.length === 0} className={`${toolClass} text-(--dashboard-accent)`}>
-                  <Trash2 aria-hidden="true" /> {t(standalone && kind === "skill" ? "Delete" : "Remove")} ({selectedNames.length})
+                trigger={<Button disabled={selectedNames.length === 0} className={`${selectionAction} bg-[#b51f24] text-white hover:bg-[#95191d]`}
+                  aria-label={`${removeLabel} (${selectedNames.length})`}>
+                  {removeLabel}
+                  <span aria-hidden="true" className="inline-flex min-w-4 items-center justify-center rounded-full bg-white px-1 text-xs text-[#b51f24]">{selectedNames.length}</span>
                 </Button>}
                 onSaved={() => {
                   setAnnouncement(t(`{count} ${kind}${selectedNames.length === 1 ? "" : "s"} removed`, { count: selectedNames.length }));

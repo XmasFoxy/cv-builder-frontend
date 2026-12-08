@@ -381,6 +381,16 @@ export const employeeMessages = {
     es: "Verificar correo",
     uk: "Підтвердити пошту",
   },
+  "Email verified": {
+    fr: "Adresse e-mail vérifiée",
+    de: "E-Mail-Adresse bestätigt",
+    it: "Indirizzo email verificato",
+    pl: "Adres e-mail zweryfikowany",
+    pt: "E-mail confirmado",
+    ru: "Почта подтверждена",
+    es: "Correo verificado",
+    uk: "Пошту підтверджено",
+  },
   "Sending…": {
     fr: "Envoi…",
     de: "Wird gesendet…",

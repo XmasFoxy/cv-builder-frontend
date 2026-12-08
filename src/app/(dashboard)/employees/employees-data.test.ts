@@ -76,3 +76,35 @@ it("keeps a single paginated API call for name sorting", async () => {
   }));
   expect(result).toBe(response.data.users);
 });
+
+it("finds both name terms in either order before sorting and paginating across API batches", async () => {
+  const firstBatch = Array.from({ length: 100 }, (_, index) => ({
+    ...employee(index + 1),
+    profile: { avatar: null, first_name: index < 10 ? `Ada ${index}` : "Grace", last_name: "Lovelace" },
+  }));
+  const secondBatch = [{
+    ...employee(101),
+    profile: { avatar: null, first_name: "Ada 10", last_name: "Lovelace" },
+  }];
+  query.mockResolvedValueOnce(pageResponse(firstBatch, 1, 100, 101))
+    .mockResolvedValueOnce(pageResponse(secondBatch, 2, 100, 101));
+
+  const result = await getEmployees({
+    search: "  LOVElaCe    aDA  ", page: 2, sort: { sort_by: "first_name", sort_order: "ASC" },
+  });
+
+  expect(query.mock.calls.map(([options]) => options.variables.params)).toEqual([
+    { page: 1, limit: 100, search: "LOVElaCe", sort_by: "id", sort_order: "ASC" },
+    { page: 2, limit: 100, search: "LOVElaCe", sort_by: "id", sort_order: "ASC" },
+  ]);
+  expect(result).toMatchObject({ page: 2, total: 11, total_pages: 2, items: secondBatch });
+});
+
+it("preserves case-insensitive email search across name terms", async () => {
+  const match = { ...employee(12), email: "Ada@Example.test" };
+  query.mockResolvedValue(pageResponse([employee(9), match], 1, 100, 2));
+
+  const result = await getEmployees({ search: "ADA example.test", page: 1 });
+
+  expect(result).toMatchObject({ total: 1, total_pages: 1, items: [match] });
+});

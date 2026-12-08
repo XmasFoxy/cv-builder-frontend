@@ -6,6 +6,7 @@ import { useId, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { EmployeeAvatar } from "../employee-avatar";
 import { avatarFileAccept, avatarFileErrors, validateAvatarFile } from "./employee-avatar-file";
+import { prepareAvatarUpload } from "./prepare-avatar-upload";
 import { uploadEmployeeAvatar } from "./upload-employee-avatar";
 
 const uploadErrors = {
@@ -22,6 +23,7 @@ export function EmployeeAvatarUpload({ userId, src, initials }: {
 }) {
   const t = useTranslation();
   const input = useRef<HTMLInputElement>(null);
+  const uploadInProgress = useRef(false);
   const descriptionId = useId();
   const errorId = useId();
   const [uploading, setUploading] = useState(false);
@@ -32,7 +34,7 @@ export function EmployeeAvatarUpload({ userId, src, initials }: {
   async function selectAvatar(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = "";
-    if (!file || uploading) return;
+    if (!file || uploadInProgress.current) return;
 
     setError("");
     setStatus("");
@@ -42,10 +44,17 @@ export function EmployeeAvatarUpload({ userId, src, initials }: {
       return;
     }
 
-    const form = new FormData();
-    form.set("avatar", file);
+    uploadInProgress.current = true;
     setUploading(true);
     try {
+      const prepared = await prepareAvatarUpload(file, validation.type);
+      if (!prepared) {
+        setError(avatarFileErrors.invalidImage);
+        return;
+      }
+
+      const form = new FormData();
+      form.set("avatar", prepared);
       const result = await uploadEmployeeAvatar(userId, form);
       if (typeof result === "object") {
         setUpload({ avatar: result.avatar, previousSrc: src });
@@ -56,6 +65,7 @@ export function EmployeeAvatarUpload({ userId, src, initials }: {
     } catch {
       setError(uploadErrors.unavailable);
     } finally {
+      uploadInProgress.current = false;
       setUploading(false);
     }
   }
@@ -67,7 +77,7 @@ export function EmployeeAvatarUpload({ userId, src, initials }: {
         initials={initials}
         className="aspect-square size-[120px] h-auto max-w-full shrink-0 text-[40px]"
       />
-      <div className="min-w-0 max-w-full wrap-anywhere @lg:max-w-[300px] @lg:text-left">
+      <div className="min-w-0 max-w-full wrap-anywhere @lg:w-72 @lg:text-left">
         <input
           ref={input}
           type="file"

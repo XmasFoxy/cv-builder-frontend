@@ -35,7 +35,10 @@ it("saves the four values and disables Update once the new values have been save
   await user.selectOptions(screen.getByRole("combobox", { name: "Department" }), "5");
   await waitFor(() => expect(update).toBeEnabled());
   await user.click(update);
-  expect(await screen.findByRole("status")).toHaveTextContent("Profile updated");
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Profile updated"));
+  screen.getByRole("button", { name: "Close" }).focus();
+  await user.keyboard("[Enter]");
+  expect(screen.queryByText("Profile updated")).not.toBeInTheDocument();
   expect(update).toBeDisabled();
   expect(saveEmployeeProfile).toHaveBeenCalledWith("17", {
     first_name: "Ada", last_name: "Lovelace", departmentId: "5", positionId: "4",
@@ -77,12 +80,12 @@ it("awaits delivery, prevents duplicate sends, and opens verification after succ
   button.focus();
   await userEvent.keyboard("{Enter}{Enter}");
   expect(button).toBeDisabled();
-  expect(sendVerificationEmail).toHaveBeenCalledExactlyOnceWith(employee.email);
+  expect(sendVerificationEmail).toHaveBeenCalledExactlyOnceWith();
   expect(push).not.toHaveBeenCalled();
   expect(saveEmployeeProfile).not.toHaveBeenCalled();
 
   delivery.resolve("sent");
-  await waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith("/verify-email"));
+  await waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith("/verify-email?from=profile"));
   expect(useVerificationNotice.getState().sent).toBe(true);
 });
 

@@ -101,9 +101,10 @@ export function QualificationDialog({ userId, kind, standalone, intent, levels, 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger render={trigger} />
-      <DialogContent showCloseButton={false}
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto [font-family:var(--font-geist-sans),sans-serif] sm:max-w-md">
-        <DialogTitle>{t(title)}</DialogTitle>
+      <DialogContent showCloseButton={!pending}
+        overlayClassName="bg-black/55 supports-backdrop-filter:backdrop-blur-none dark:bg-black/35"
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-none bg-(--dashboard-background) p-6 [font-family:var(--font-geist-sans),sans-serif] sm:max-w-[38rem] dark:bg-[#414141]">
+        <DialogTitle className="pr-8 text-xl">{t(title)}</DialogTitle>
         {removing && (
           <DialogDescription>{t(`Are you sure you want to remove {count} ${kind}${count === 1 ? "" : "s"}?`, { count })}</DialogDescription>
         )}
@@ -126,7 +127,7 @@ export function QualificationDialog({ userId, kind, standalone, intent, levels, 
                   }}
                   onBlur={() => setTouched((prior) => ({ ...prior, item: true }))}
                   aria-invalid={missingItem} aria-describedby={missingItem ? `${id}-item-error` : undefined}
-                  className="w-full [&>select]:h-11">
+                  className="w-full has-[select:disabled]:cursor-not-allowed has-[select:disabled]:opacity-100 [&>select]:h-12 [&>select]:rounded-none [&>select:disabled]:bg-(--dashboard-active) [&>select:disabled]:text-(--dashboard-muted) dark:[&>select:disabled]:bg-[#575757]">
                   {editing ? <NativeSelectOption value={intent.name}>{intent.name}</NativeSelectOption> : (
                     <>
                       <NativeSelectOption value="">{t(`Select ${kind}`)}</NativeSelectOption>
@@ -144,7 +145,7 @@ export function QualificationDialog({ userId, kind, standalone, intent, levels, 
                   onChange={(event) => setLevel(event.target.value)}
                   onBlur={() => setTouched((prior) => ({ ...prior, level: true }))}
                   aria-invalid={missingLevel} aria-describedby={missingLevel ? `${id}-level-error` : undefined}
-                  className="w-full [&>select]:h-11">
+                  className="w-full [&>select]:h-12 [&>select]:rounded-none">
                   <NativeSelectOption value="">{t(`Select ${levelLabel.toLowerCase()}`)}</NativeSelectOption>
                   {levels.map(({ value, label }) => <NativeSelectOption key={value} value={value}>{t(label)}</NativeSelectOption>)}
                 </NativeSelect>
@@ -153,9 +154,9 @@ export function QualificationDialog({ userId, kind, standalone, intent, levels, 
             </>
           )}
           {message && <p role="alert" className="text-sm text-destructive">{t(message)}</p>}
-          <DialogFooter className="flex-row justify-end">
-            <DialogClose render={<Button variant="outline" disabled={pending} className="uppercase" />}><LocalizedText message="Cancel" /></DialogClose>
-            <Button type="submit" disabled={!change || pending} className="bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
+          <DialogFooter className="m-0 flex-row flex-wrap justify-end gap-4 rounded-none border-0 bg-transparent p-0 pt-2">
+            <DialogClose render={<Button variant="outline" disabled={pending} className="h-12 min-w-32 rounded-full border-current bg-transparent uppercase sm:min-w-40 dark:border-current dark:bg-transparent" />}><LocalizedText message="Cancel" /></DialogClose>
+            <Button type="submit" disabled={!change || pending} className="h-12 min-w-32 rounded-full bg-[#b51f24] text-white uppercase hover:bg-[#95191d] sm:min-w-40">
               {t(pending ? "Saving…" : submitLabel)}
             </Button>
           </DialogFooter>

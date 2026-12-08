@@ -84,3 +84,22 @@ it("requires a complete numeric code and supports navigating and editing with th
   expect(screen.getByRole("alert")).toHaveTextContent("Please enter a valid 6-digit code");
   expect(verifyEmail).not.toHaveBeenCalled();
 });
+
+it("returns to the current profile after confirming a code from its Verify email action", async () => {
+  render(<VerificationForm fromProfile />);
+  vi.mocked(verifyEmail).mockResolvedValue("success");
+  pasteCode("012345");
+  await userEvent.click(screen.getByRole("button", { name: "CONFIRM" }));
+  await waitFor(() => expect(replace).toHaveBeenCalledWith("/profile"));
+});
+
+it("still lets the employee skip to the application and preserves the profile flow if sign-in is required", async () => {
+  render(<VerificationForm fromProfile />);
+  expect(screen.getByRole("link", { name: "LATER" })).toHaveAttribute("href", "/employees");
+
+  vi.mocked(verifyEmail).mockResolvedValue("sign-in");
+  pasteCode("012345");
+  await userEvent.click(screen.getByRole("button", { name: "CONFIRM" }));
+  expect(await screen.findByRole("link", { name: "SIGN IN" }))
+    .toHaveAttribute("href", "/login?next=%2Fverify-email%3Ffrom%3Dprofile");
+});

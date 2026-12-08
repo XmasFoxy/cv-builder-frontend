@@ -6,9 +6,10 @@ import { useId, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { sendVerificationEmail } from "@/app/verify-email/actions";
 import { useTranslation } from "@/components/providers/language-provider";
+import { profileVerificationPath } from "@/lib/sign-in-destination";
 import { useVerificationNotice } from "@/store/use-verification-notice";
 
-export function SendVerificationButton({ email }: { email: string }) {
+export function SendVerificationButton() {
   const t = useTranslation();
   const router = useRouter();
   const errorId = useId();
@@ -23,12 +24,12 @@ export function SendVerificationButton({ email }: { email: string }) {
     setPending(true);
     setError("");
 
-    const result = await sendVerificationEmail(email).catch(() => "unavailable" as const);
+    const result = await sendVerificationEmail().catch(() => "unavailable" as const);
     sending.current = false;
     setPending(false);
     if (result === "sent") {
       useVerificationNotice.setState({ sent: true });
-      startNavigation(() => router.push("/verify-email"));
+      startNavigation(() => router.push(profileVerificationPath));
       return;
     }
 

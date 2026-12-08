@@ -2,6 +2,7 @@
 
 import { LocalizedText, useTranslation } from "@/components/providers/language-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { X } from "lucide-react";
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
 }) {
   const fieldPrefix = useId();
   const t = useTranslation();
-  const [outcome, setOutcome] = useState("");
+  const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const { formState: { errors, isDirty, isSubmitting, isValid }, handleSubmit, register, reset } = useForm<EmployeeProfileFields>({
     defaultValues: {
@@ -43,17 +44,16 @@ export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
   ] as const;
 
   async function save(values: EmployeeProfileFields) {
-    setOutcome("");
+    setError("");
     setSaved(false);
     const result = await saveEmployeeProfile(employee.id, values).catch(() => "unavailable");
     if (result === "updated") {
       reset(values);
       setSaved(true);
-      setOutcome("Profile updated");
     } else if (result === "partial") {
-      setOutcome("Department and position were saved. Try again to save your name.");
+      setError("Department and position were saved. Try again to save your name.");
     } else {
-      setOutcome(result === "expired" ? "Sign in again to update your profile." : "Failed to update profile. Please try again.");
+      setError(result === "expired" ? "Sign in again to update your profile." : "Failed to update profile. Please try again.");
     }
   }
 
@@ -90,9 +90,20 @@ export function EmployeeProfileForm({ employee, options, canVerifyEmail }: {
           );
         })}
       </fieldset>
+      <div role="status" className="fixed inset-e-5 top-5 z-50 w-80 max-w-[calc(100vw-2.5rem)]">
+        {saved && (
+          <div className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-green-600 bg-green-100 px-4 py-2 font-semibold text-green-950 shadow-sm dark:border-green-500 dark:bg-green-950 dark:text-green-100">
+            <LocalizedText message="Profile updated" />
+            <Button type="button" size="icon" variant="ghost" aria-label={t("Close")} onClick={() => setSaved(false)}
+              className="size-8 shrink-0 hover:bg-green-200 dark:hover:bg-green-900">
+              <X aria-hidden="true" className="size-4" />
+            </Button>
+          </div>
+        )}
+      </div>
       <div className="mt-8 flex flex-wrap items-start justify-end gap-x-6 gap-y-3">
-        {outcome && <p role={saved ? "status" : "alert"} className={saved ? "text-sm text-(--dashboard-text)" : "text-sm text-(--dashboard-accent)"}>{t(outcome)}</p>}
-        {canVerifyEmail && <SendVerificationButton email={employee.email} />}
+        {error && <p role="alert" className="text-sm text-(--dashboard-accent)">{t(error)}</p>}
+        {canVerifyEmail && <SendVerificationButton />}
         <Button type="submit" disabled={!isDirty || !isValid || isSubmitting}
           className="h-12 min-w-40 rounded-full bg-[#b51f24] text-white uppercase hover:bg-[#95191d]">
           {t(isSubmitting ? "Updating…" : "Update")}
