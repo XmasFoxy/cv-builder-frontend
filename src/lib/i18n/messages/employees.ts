@@ -1,6 +1,36 @@
 import type { MessageTranslations } from "../locales";
 
 export const employeeMessages = {
+  "Page number": {
+    fr: "Numéro de page",
+    de: "Seitennummer",
+    it: "Numero di pagina",
+    pl: "Numer strony",
+    pt: "Número da página",
+    ru: "Номер страницы",
+    es: "Número de página",
+    uk: "Номер сторінки",
+  },
+  "Go to page": {
+    fr: "Aller à la page",
+    de: "Zur Seite",
+    it: "Vai alla pagina",
+    pl: "Przejdź do strony",
+    pt: "Ir para a página",
+    ru: "Перейти к странице",
+    es: "Ir a la página",
+    uk: "Перейти до сторінки",
+  },
+  "Enter a page from 1 to {total}.": {
+    fr: "Saisissez un numéro de page compris entre 1 et {total}.",
+    de: "Geben Sie eine Seitennummer von 1 bis {total} ein.",
+    it: "Inserisci un numero di pagina da 1 a {total}.",
+    pl: "Wpisz numer strony od 1 do {total}.",
+    pt: "Introduza um número de página entre 1 e {total}.",
+    ru: "Введите номер страницы от 1 до {total}.",
+    es: "Introduce un número de página entre 1 y {total}.",
+    uk: "Введіть номер сторінки від 1 до {total}.",
+  },
   "Breadcrumb": {
     fr: "Fil d’Ariane",
     de: "Brotkrümelnavigation",

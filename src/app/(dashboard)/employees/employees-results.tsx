@@ -5,6 +5,7 @@ import { cache, Suspense } from "react";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
 
 import { getEmployees } from "./employees-data";
+import { EmployeesPageJump } from "./employees-page-jump";
 import { EmployeesRows, EmployeesTable } from "./employees-table";
 import { employeesHref, type EmployeesQuery } from "./employees-url";
 
@@ -49,8 +50,8 @@ async function EmployeesPagination({ query }: { query: EmployeesQuery }) {
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-(--dashboard-muted)">
       <p><LocalizedText message="Showing {from}–{to} of {total} employees" values={{ from: offset + 1, to: offset + items.length, total }} /></p>
-      <Pagination aria-label="Employees pagination" className="mx-0 w-auto">
-        <PaginationContent className="gap-2">
+      <Pagination aria-label="Employees pagination" className="mx-0 w-auto flex-wrap justify-start gap-x-4 gap-y-2">
+        <PaginationContent className="flex-wrap gap-2">
           <PaginationItem>
             {currentPage > 1 ? (
               <PaginationLink className={pageLinkClassName} href={employeesHref({ ...query, page: currentPage - 1 })} prefetch={false}>
@@ -75,6 +76,7 @@ async function EmployeesPagination({ query }: { query: EmployeesQuery }) {
             )}
           </PaginationItem>
         </PaginationContent>
+        <EmployeesPageJump query={query} totalPages={totalPages} />
       </Pagination>
     </div>
   );

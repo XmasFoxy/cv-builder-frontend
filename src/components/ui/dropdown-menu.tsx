@@ -27,7 +27,7 @@ function DropdownMenuContent({ className, align = "end", side, ...props }: Dropd
 
 function DropdownMenuItem({ className, ...props }: Menu.Item.Props) {
   return <Menu.Item data-slot="dropdown-menu-item"
-    className={cn("flex min-h-8 cursor-default items-center rounded-md px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground", className)}
+    className={cn("flex min-h-8 cursor-pointer items-center rounded-md px-2 py-1.5 text-sm outline-none select-none data-disabled:cursor-not-allowed data-highlighted:bg-accent data-highlighted:text-accent-foreground", className)}
     {...props} />;
 }
 

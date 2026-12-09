@@ -186,7 +186,7 @@ it("replaces both date defaults when switching projects and saves the selected c
   });
 });
 
-it("updates a legacy assignment and prevents deletion with the original API", async () => {
+it("updates a legacy assignment and restores focus to the project menu", async () => {
   const user = userEvent.setup();
   vi.mocked(changeCvProject).mockResolvedValueOnce("projectRoleUnavailable").mockResolvedValueOnce("saved");
   render(view([first]));
@@ -215,15 +215,36 @@ it("updates a legacy assignment and prevents deletion with the original API", as
   });
   await waitFor(() => expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull());
   await waitFor(() => expect(trigger).toHaveFocus());
+});
 
-  await user.keyboard("{Enter}");
+it("cancels removal, keeps the project on failure, and announces successful removal", async () => {
+  const user = userEvent.setup();
+  vi.mocked(changeCvProject).mockResolvedValueOnce("unavailable").mockResolvedValueOnce("saved");
+  const { rerender } = render(view());
+  const trigger = screen.getByRole("button", { name: "Actions for Media Studio" });
+
+  await user.click(trigger);
   await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
-  const remove = within(screen.getByRole("dialog", { name: "Remove project" }));
-  expect(remove.getByText(/could also remove it from other CVs/)).toBeVisible();
-  expect(remove.queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
-  await user.click(remove.getByRole("button", { name: "Close" }));
+  let remove = within(screen.getByRole("dialog", { name: "Remove project" }));
+  expect(remove.getByText(/remove project Media Studio/)).toBeVisible();
+  expect(remove.getByText(/removed from them too/)).toBeVisible();
+  await user.click(remove.getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull());
   await waitFor(() => expect(trigger).toHaveFocus());
-  expect(changeCvProject).toHaveBeenCalledTimes(2);
-  expect(screen.getByText("Review changes")).toBeVisible();
+  expect(changeCvProject).not.toHaveBeenCalled();
+
+  await user.click(trigger);
+  await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  remove = within(screen.getByRole("dialog", { name: "Remove project" }));
+  await user.click(remove.getByRole("button", { name: "Confirm" }));
+  expect(await remove.findByRole("alert")).toHaveTextContent("Failed to remove project");
+  expect(screen.getByText("Media Studio")).toBeInTheDocument();
+  await user.click(remove.getByRole("button", { name: "Confirm" }));
+  expect(changeCvProject).toHaveBeenNthCalledWith(1, "7", { action: "remove", projectId: "10" });
+  expect(changeCvProject).toHaveBeenNthCalledWith(2, "7", { action: "remove", projectId: "10" });
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  rerender(view([second]));
+  expect(screen.getByRole("status")).toHaveTextContent("Media Studio removed");
+  expect(screen.queryByText("Media Studio", { exact: true })).not.toBeInTheDocument();
+  expect(screen.getByText("Sales Dashboard")).toBeVisible();
 });

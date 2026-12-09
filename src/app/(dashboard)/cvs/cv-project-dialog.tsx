@@ -17,8 +17,9 @@ export type ProjectIntent =
   | { action: "update" | "remove"; item: CvProject };
 
 const titles = { add: "Add project", update: "Update project", remove: "Remove project" };
-const actions = { add: "Add", update: "Save" };
-const saving = { add: "Adding…", update: "Saving…" };
+const actions = { add: "Add", update: "Save", remove: "Confirm" };
+const saving = { add: "Adding…", update: "Saving…", remove: "Removing…" };
+const saved = { add: "{name} added", update: "{name} updated", remove: "{name} removed" };
 
 const systemErrors = {
   expired: "Your session has expired. Sign in to continue.",
@@ -113,8 +114,8 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (action === "remove" || !project || !valid || submitting.current) return;
-    const change: CvProjectChange = {
+    if (!project || (action !== "remove" && !valid) || submitting.current) return;
+    const change: CvProjectChange = action === "remove" ? { action, projectId: project.id } : {
       action,
       projectId: project.id,
       start_date: start,
@@ -132,7 +133,7 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
       const result = await changeCvProject(cvId, change);
       if (result === "saved") {
         setOpen(false);
-        onSaved(t(action === "add" ? "{name} added" : "{name} updated", { name: project.name }));
+        onSaved(t(saved[action], { name: project.name }));
       } else if (Object.hasOwn(fieldErrors, result)) {
         setRemoteErrors(fieldErrors[result as keyof typeof fieldErrors]);
       } else {
@@ -153,15 +154,22 @@ export function CvProjectDialog({ cvId, intent, roleOptions, returnFocus, onClos
         overlayClassName="bg-black/55 supports-backdrop-filter:backdrop-blur-none dark:bg-black/35"
         className={`max-h-[calc(100dvh-2rem)] overflow-y-auto ${action === "remove" ? "p-5 sm:max-w-xl" : "rounded-none p-6 sm:max-w-[54rem]"}`}>
         <DialogTitle className="text-lg">{t(titles[action])}</DialogTitle>
-        {action === "remove" ? (
-          <>
-            <DialogDescription><LocalizedText message="Removing this project is unavailable because it could also remove it from other CVs." /></DialogDescription>
-            <DialogFooter className="m-0 justify-end rounded-none border-0 bg-transparent p-0">
-              <DialogClose render={<Button variant="outline" className="h-11 min-w-24 rounded-full px-5 uppercase" />}>
-                <LocalizedText message="Close" />
+        {intent.action === "remove" ? (
+          <form onSubmit={submit} aria-busy={pending} className="grid gap-4">
+            <DialogDescription className="wrap-anywhere">
+              {t("Are you sure you want to remove project {name}?", { name: intent.item.project.name })}{" "}
+              <LocalizedText message="If this project is used in other CVs, it will be removed from them too." />
+            </DialogDescription>
+            {message && <p role="alert" className="text-destructive">{t(message)}</p>}
+            <DialogFooter className="m-0 flex-row justify-end rounded-none border-0 bg-transparent p-0">
+              <DialogClose render={<Button variant="outline" disabled={pending} className="h-11 min-w-24 rounded-full px-5 uppercase" />}>
+                <LocalizedText message="Cancel" />
               </DialogClose>
+              <Button type="submit" disabled={pending} className="h-11 min-w-24 rounded-full bg-[#b51f24] px-5 text-white uppercase hover:bg-[#95191d]">
+                {t(pending ? saving.remove : actions.remove)}
+              </Button>
             </DialogFooter>
-          </>
+          </form>
         ) : (
           <form onSubmit={submit} noValidate aria-busy={pending} className="grid gap-4"
             onChange={() => setRemoteErrors({})}>

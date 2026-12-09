@@ -35,14 +35,14 @@ export function AuthLayout({
     >
       {currentPage && <nav
         aria-label={t("Authentication navigation")}
-        className="flex justify-center pt-6 text-sm font-medium"
+        className="flex flex-wrap justify-center gap-x-1 gap-y-3 px-4 pt-6 text-sm font-medium"
       >
         {authLinks.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
             aria-current={href === currentPage ? "page" : undefined}
-            className="w-32 cursor-pointer border-b-2 border-transparent pb-4 text-center transition-colors hover:text-[#cf3033] aria-[current=page]:border-[#cf3033] aria-[current=page]:text-[#cf3033] dark:hover:text-destructive dark:aria-[current=page]:border-destructive dark:aria-[current=page]:text-destructive"
+            className="inline-flex min-w-32 max-w-full cursor-pointer items-end justify-center border-b-2 border-transparent px-3 pb-4 text-center wrap-anywhere transition-colors hover:text-[#cf3033] focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:border-[#cf3033] aria-[current=page]:text-[#cf3033] dark:hover:text-destructive dark:aria-[current=page]:border-destructive dark:aria-[current=page]:text-destructive"
           >
             {t(label)}
           </Link>

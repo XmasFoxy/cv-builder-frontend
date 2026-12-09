@@ -1,14 +1,26 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderToReadableStream } from "react-dom/server";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 
+import { LanguageProvider } from "@/components/providers/language-provider";
 import { getEmployees } from "./employees-data";
+import { EmployeesPageJump } from "./employees-page-jump";
 import Loading from "./loading";
 import { EmployeesResults } from "./employees-results";
 import { EmployeesRows, EmployeesTable } from "./employees-table";
 import { readEmployeesSort } from "./employees-url";
 
 vi.mock("./employees-data", () => ({ getEmployees: vi.fn() }));
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...await importOriginal<typeof import("next/navigation")>(),
+  useRouter: () => ({ push }),
+}));
+
+beforeEach(() => {
+  push.mockReset();
+});
 
 it("renders the specified columns with employee data and initials", () => {
   const items = [
@@ -91,14 +103,19 @@ it.each(["last_name", "department", "position"] as const)("keeps search and %s s
   });
   const sort = { sort_by: field, sort_order: "DESC" } as const;
   const query = { page: 2, search: "ada+team", sort };
-  const stream = await renderToReadableStream(<EmployeesResults query={query} />);
+  const errors: unknown[] = [];
+  const stream = await renderToReadableStream(<EmployeesResults query={query} />, {
+    onError: (error) => { errors.push(error); },
+  });
   await stream.allReady;
   const markup = await new Response(stream).text();
   const results = document.createElement("div");
   results.innerHTML = markup;
 
+  expect(errors).toEqual([]);
   expect(getEmployees).toHaveBeenLastCalledWith(query);
-  const rows = within(results).getAllByRole("link", { name: "View profile for Ada Lovelace" });
+  // innerHTML does not run React's scripts that reveal streamed rows.
+  const rows = Array.from(results.querySelectorAll('a[aria-label="View profile for Ada Lovelace"]'));
   expect(rows.map((link) => link.getAttribute("href"))).toEqual([
     `/employees/3?search=ada%2Bteam&page=2&sort_by=${field}&sort_order=DESC`,
     `/employees/4?search=ada%2Bteam&page=2&sort_by=${field}&sort_order=DESC`,
@@ -110,6 +127,35 @@ it.each(["last_name", "department", "position"] as const)("keeps search and %s s
     .toHaveAttribute("href", `/employees?search=ada%2Bteam&sort_by=${field}&sort_order=DESC`);
   expect(within(pagination).getByRole("link", { name: "Next" }))
     .toHaveAttribute("href", `/employees?search=ada%2Bteam&page=3&sort_by=${field}&sort_order=DESC`);
+  expect(within(pagination).getByRole("textbox", { name: "Page number" })).toHaveValue("2");
+});
+
+it("jumps directly to page 30 with the keyboard and preserves search and sort", async () => {
+  const user = userEvent.setup();
+  render(<EmployeesPageJump query={{ page: 1, search: "Ada + team", sort: { sort_by: "last_name", sort_order: "DESC" } }} totalPages={40} />);
+
+  const input = screen.getByRole("textbox", { name: "Page number" });
+  await user.clear(input);
+  await user.type(input, "30{Enter}");
+  expect(push).toHaveBeenCalledExactlyOnceWith("/employees?search=Ada+%2B+team&page=30&sort_by=last_name&sort_order=DESC");
+});
+
+it.each(["", "0", "31", "-3", "1.5", "3e1", "2147483648"])("explains the page range and prevents navigation for %j", async (value) => {
+  const user = userEvent.setup();
+  render(<LanguageProvider locale="ru"><EmployeesPageJump query={{ page: 2, search: "" }} totalPages={30} /></LanguageProvider>);
+  const input = screen.getByRole("textbox", { name: "Номер страницы" });
+  await user.clear(input);
+  if (value) await user.type(input, value);
+  await user.click(screen.getByRole("button", { name: "Перейти к странице" }));
+
+  expect(push).not.toHaveBeenCalled();
+  expect(input).toHaveAccessibleDescription("Введите номер страницы от 1 до 30.");
+  expect(screen.getByRole("alert")).toBeVisible();
+  await user.clear(input);
+  await user.type(input, "1");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Перейти к странице" }));
+  expect(push).toHaveBeenCalledExactlyOnceWith("/employees");
 });
 
 it.each([
