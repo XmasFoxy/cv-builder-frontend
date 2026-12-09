@@ -19,10 +19,10 @@ const participation = {
   responsibilities: z.array(z.string()),
 };
 
-// Removing by catalog project ID in the original API can delete assignments on other CVs.
 const inputSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("add"), ...participation }),
   z.object({ action: z.literal("update"), ...participation }),
+  z.object({ action: z.literal("remove"), projectId }),
 ]);
 
 export type CvProjectChange = z.infer<typeof inputSchema>;
@@ -30,7 +30,18 @@ export type CvProjectChange = z.infer<typeof inputSchema>;
 const operations = {
   add: ["addCvProject", gql`mutation AddEmployeeCvProject($project: AddCvProjectInput!) { addCvProject(project: $project) { id } }`],
   update: ["updateCvProject", gql`mutation UpdateEmployeeCvProject($project: UpdateCvProjectInput!) { updateCvProject(project: $project) { id } }`],
+  remove: ["removeCvProject", gql`mutation RemoveEmployeeCvProject($project: RemoveCvProjectInput!) { removeCvProject(project: $project) { id } }`],
 } as const;
+
+const CV_PROJECT_ASSIGNMENTS = gql`
+  query EmployeeCvProjectAssignments($cvId: ID!) {
+    cv(cvId: $cvId) { user { id } projects { project { id } } }
+  }
+`;
+
+type CvProjectAssignments = {
+  cv: { user: { id: string } | null; projects: { project: { id: string } }[] };
+};
 
 const projectErrors = [
   "projectHasBeenAdded", "projectNotFound", "cvProjectNotFound", "invalidProjectStartDate",
@@ -47,8 +58,21 @@ export async function changeCvProject(cvId: string, input: CvProjectChange) {
   const [field, mutation] = operations[action];
   const outcome = await withMutationSession(async (token) => {
     try {
-      if ((await readViewer(token))?.role !== "Employee") return "forbidden";
-      const { data } = await createApolloClient().mutate<Partial<Record<typeof field, { id: string }>>>({
+      const viewer = await readViewer(token);
+      if (viewer?.role !== "Employee") return "forbidden";
+      const client = createApolloClient();
+      if (action === "remove") {
+        // The API deletes by catalog ID, so only allow requests for a project currently assigned to this CV.
+        const { data } = await client.query<CvProjectAssignments>({
+          query: CV_PROJECT_ASSIGNMENTS,
+          variables: { cvId },
+          ...authenticatedRequest(token),
+        });
+        if (!data?.cv) return "unavailable";
+        if (data.cv.user?.id !== viewer.id) return "forbidden";
+        if (!data.cv.projects.some(({ project: assigned }) => assigned.id === project.projectId)) return "cvProjectNotFound";
+      }
+      const { data } = await client.mutate<Partial<Record<typeof field, { id: string }>>>({
         mutation,
         variables: { project: { ...project, cvId } },
         ...authenticatedRequest(token),
