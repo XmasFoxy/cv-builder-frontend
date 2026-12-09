@@ -1,45 +1,45 @@
 # CV Builder
 
-CV Builder помогает сотруднику заполнить профессиональный профиль и собрать резюме.
+CV Builder helps employees maintain a professional profile and build CVs.
 
-- Регистрация, вход, подтверждение почты, восстановление и смена пароля.
-- Поиск сотрудников по имени, фамилии и email, сортировка и переход к нужной странице списка.
-- Редактирование своего профиля, загрузка аватара, управление навыками и языками.
-- Создание и редактирование CV, управление навыками и проектами, предпросмотр и экспорт PDF.
-- Светлая и тёмная темы, переключение языка интерфейса.
+- Sign up, sign in, verify your email, and reset or change your password.
+- Search the employee directory by first name, last name, or email. Sort results and jump to a specific page.
+- Edit your profile, upload an avatar, and manage your skills and languages.
+- Create and edit CVs, manage their skills and projects, preview them, and export them as PDFs.
+- Switch between light and dark themes and choose an interface language.
 
-## Зависимости
+## Dependencies
 
-- **Next.js, React, TypeScript** — приложение, маршруты и серверный рендеринг.
-- **GraphQL и Apollo Client** — запросы к API, **Zustand** — общие настройки интерфейса.
-- **shadcn/ui, Base UI, Tailwind CSS, Lucide** — компоненты, стили и иконки.
-- **React Hook Form и Zod** — формы и проверка данных.
-- **Vitest, React Testing Library и jsdom** — unit-тесты, **ESLint** — проверка кода.
+- **Next.js, React, and TypeScript** for the application, routing, and server rendering.
+- **GraphQL and Apollo Client** for API requests, and **Zustand** for shared interface state.
+- **shadcn/ui, Base UI, Tailwind CSS, and Lucide** for components, styles, and icons.
+- **React Hook Form and Zod** for forms and validation.
+- **Vitest, React Testing Library, and jsdom** for unit tests, and **ESLint** for linting.
 
-Версии и полный список пакетов есть в [package.json](package.json).
+See [package.json](package.json) for the full list of packages and versions.
 
-## Локальный запуск
+## Run locally
 
-1. Установите Node.js 24 с npm.
-2. Запустите [исходный бэкенд CV Builder](https://github.com/innowise-frontend/cv-backend/tree/0317d13) и PostgreSQL по инструкции бэкенда. Для новой локальной базы загрузите резервную копию из репозитория бэкенда командой `pnpm run backup`.
-3. В корне фронтенда создайте `.env.local` с адресом запущенного GraphQL API.
+1. Install Node.js 24 with npm.
+2. Follow the [CV Builder backend setup guide](https://github.com/innowise-frontend/cv-backend/blob/0317d13/README.md) to start the backend and PostgreSQL. For a new local database, run `pnpm run backup` from the backend repository to restore the bundled data.
+3. Create `.env.local` in the frontend repository root and set the GraphQL endpoint. Update the port if your backend uses a different one.
 
    ```dotenv
    NEXT_PUBLIC_GRAPHQL_URL=http://localhost:3001/api/graphql
    ```
 
-4. Установите зависимости и запустите фронтенд.
+4. Install the dependencies and start the development server.
 
    ```sh
    npm ci
    npm run dev
    ```
 
-5. Откройте [http://localhost:3000](http://localhost:3000). Можно зарегистрировать сотрудника или войти в существующую учётную запись.
+5. Open [http://localhost:3000](http://localhost:3000) to create an account or sign in.
 
-Почта для подтверждения и сброса пароля требует `SMTP_URL` и `MAIL_FROM` в окружении бэкенда. Для загрузки аватаров бэкенд использует `CLOUDINARY_URL`, для экспорта PDF — `CHROME_WS`.
+Set `SMTP_URL` and `MAIL_FROM` in the backend environment for verification and password reset emails. The backend uses `CLOUDINARY_URL` for avatar uploads and `CHROME_WS` for PDF exports.
 
-Для локальной работы без Cloudinary можно запустить файловое хранилище из этого репозитория. Ниже команды для PowerShell.
+For local development without Cloudinary, start the bundled avatar storage service from PowerShell.
 
 ```powershell
 $env:LOCAL_AVATAR_SECRET = 'local-development-secret'
@@ -47,21 +47,21 @@ $env:LOCAL_AVATAR_DIRECTORY = Join-Path $env:LOCALAPPDATA 'CVBuilder/avatars'
 node scripts/local-avatar-storage.mjs
 ```
 
-На том же компьютере задайте бэкенду `CLOUDINARY_URL=cloudinary://cv-local:local-development-secret@cv-local?upload_prefix=http%3A%2F%2F127.0.0.1%3A3023`. Значение секрета должно совпадать в обоих процессах.
+Run the backend on the same machine and set `CLOUDINARY_URL=cloudinary://cv-local:local-development-secret@cv-local?upload_prefix=http%3A%2F%2F127.0.0.1%3A3023` in its environment. Use the same secret in both processes.
 
-## Unit-тесты
+## Unit tests
 
-После `npm ci` выполните команду ниже.
+After `npm ci`, run the test suite.
 
 ```sh
 npm test
 ```
 
-Тесты работают без запущенного API. Для проверки кода запустите `npm run lint`.
+Unit tests run without a live API. Run `npm run lint` to check the code with ESLint.
 
-## Production-сборка
+## Production build
 
-Задайте `NEXT_PUBLIC_GRAPHQL_URL` перед сборкой. GraphQL должен быть доступен серверу Next.js и браузеру. Для сайта на HTTPS используйте HTTPS и для API.
+Set `NEXT_PUBLIC_GRAPHQL_URL` before building. The endpoint must be reachable from the Next.js server and the browser. Use an HTTPS API endpoint when serving the frontend over HTTPS.
 
 ```sh
 npm ci
