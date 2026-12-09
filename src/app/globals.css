@@ -215,6 +215,9 @@
   * {
     @apply border-border outline-ring/50;
   }
+  :where(button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"]):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: pointer;
+  }
   body {
     @apply bg-background text-foreground;
   }
